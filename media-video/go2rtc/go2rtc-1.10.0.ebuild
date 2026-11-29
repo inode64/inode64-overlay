@@ -40,7 +40,8 @@ src_test() {
 }
 
 src_install() {
-	default
+	# Not default: the upstream Makefile has no install target.
+	einstalldocs
 
 	dobin go2rtc
 
