@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fco Javier Felix <ffelix@inode64.com>
+Date: Mon, 30 Nov 2026 07:30:00 +0100
+Subject: [PATCH] curve25519-dalek: gate the IFMA basepoint table import on
+ precomputed-tables
+
+build.rs selects the AVX-512 IFMA backend whenever the target enables
+avx512ifma and avx512vl, for instance with -C target-cpu=native on a
+Zen 4 CPU. Without the precomputed-tables feature (ed25519-dalek and
+sigstore-crypto disable the default features), the build then fails:
+
+  error[E0432]: unresolved import
+  `crate::backend::vector::ifma::constants::BASEPOINT_ODD_LOOKUP_TABLE`
+
+The table is only defined with precomputed-tables, and mul_128_128_256
+only uses it with that feature, so gate the import as the AVX2 one is.
+---
+ src/backend/vector/scalar_mul/vartime_triple_base.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/src/backend/vector/scalar_mul/vartime_triple_base.rs
++++ b/src/backend/vector/scalar_mul/vartime_triple_base.rs
+@@ -23,6 +23,7 @@
+     #[for_target_feature("avx2")]
+     use crate::backend::vector::avx2::constants::BASEPOINT_ODD_LOOKUP_TABLE;
+
++    #[cfg(feature = "precomputed-tables")]
+     #[for_target_feature("avx512ifma")]
+     use crate::backend::vector::ifma::constants::BASEPOINT_ODD_LOOKUP_TABLE;
+

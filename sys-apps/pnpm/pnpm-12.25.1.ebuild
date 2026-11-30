@@ -43,6 +43,14 @@ BDEPEND="virtual/pkgconfig"
 src_prepare() {
 	default
 
+	# With -C target-cpu=native on an AVX-512 IFMA CPU (Zen 4), dalek builds a
+	# backend that does not compile without precomputed-tables.
+	local dalek=${ECARGO_VENDOR}/curve25519-dalek-5.1.0
+	eapply --directory="${dalek}" \
+		"${FILESDIR}"/curve25519-dalek-5.1.0-ifma-precomputed-tables.patch
+	# cargo vendor recorded a checksum for every file of the crate.
+	sed -i 's/"files":{[^}]*}/"files":{}/' "${dalek}"/.cargo-checksum.json || die
+
 	# The crate tarball also carries upstream's git forks (libsql, node-semver,
 	# dashmap) as vendored by `cargo vendor`: point their sources at it.
 	local src
