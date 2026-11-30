@@ -19,7 +19,10 @@ KEYWORDS="~amd64 ~arm ~arm64 ~x86"
 
 BDEPEND=">=dev-lang/go-1.27"
 
-PATCHES=( "${FILESDIR}/0001-Initial-pidfile-version.patch" )
+PATCHES=(
+	"${FILESDIR}/0001-Initial-pidfile-version.patch"
+	"${FILESDIR}/0002-report-ping-delivery-failures.patch"
+)
 
 src_unpack() {
 	git-r3_src_unpack
@@ -30,7 +33,7 @@ src_unpack() {
 }
 
 src_compile() {
-	ego build -trimpath -ldflags "-X main.Version=${PV}-${EGIT_VERSION:0:8}" ./cmd/${PN}
+	ego build -trimpath -ldflags "-X main.Version=${PV}-${EGIT_VERSION:0:8}-ping-status" ./cmd/${PN}
 }
 
 src_test() {
