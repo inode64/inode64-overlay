@@ -47,9 +47,10 @@ src_install() {
 	einstalldocs
 	doman ${PN}.1
 
-	keepdir /var/lib/mysqld_exporter /var/log/mysqld_exporter
-	fowners ${PN}:${PN} /var/lib/mysqld_exporter /var/log/mysqld_exporter
-	fperms 0770 /var/lib/mysqld_exporter
+	# The home, /var/lib/mysqld_exporter, belongs to acct-user, which sets its
+	# mode: installing it here too would switch its mode on every reinstall.
+	keepdir /var/log/mysqld_exporter
+	fowners ${PN}:${PN} /var/log/mysqld_exporter
 
 	systemd_dounit "${FILESDIR}"/${PN}.service
 	newinitd "${FILESDIR}"/${PN}.initd ${PN}
