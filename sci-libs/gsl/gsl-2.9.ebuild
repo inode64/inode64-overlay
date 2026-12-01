@@ -12,18 +12,17 @@ SRC_URI="mirror://gnu/${PN}/${P}.tar.gz"
 LICENSE="GPL-3+"
 # Usually 0/${PV} but check
 SLOT="0/28"
-KEYWORDS="~alpha amd64 arm arm64 ~hppa ~loong ~mips ppc ppc64 ~riscv ~s390 ~sparc x86"
+KEYWORDS="amd64 arm arm64 ~loong ~mips ppc ppc64 ~riscv ~s390 x86"
 IUSE="cblas-external +deprecated static-libs"
 
-RDEPEND="cblas-external? ( virtual/cblas:= )"
+RDEPEND="cblas-external? ( sci-libs/flexiblas:= )"
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-2.8-cblas.patch
-	"${FILESDIR}"/${PN}-2.7.1-test-tolerance.patch
-	"${FILESDIR}/${PN}-2.8-CVE-2024-50610.patch"
-	"${FILESDIR}/${PN}-2.8-bspline-eval-nonzero.patch"
+	"${FILESDIR}"/${PN}-2.9-cblas.patch
+	"${FILESDIR}"/${PN}-2.8-CVE-2024-50610.patch
+	"${FILESDIR}"/${PN}-2.8-test_luc-tolerance.patch
 )
 
 src_prepare() {
@@ -49,8 +48,8 @@ src_configure() {
 	append-cflags -ffp-contract=off
 
 	if use cblas-external; then
-		export CBLAS_LIBS="$($(tc-getPKG_CONFIG) --libs cblas)"
-		export CBLAS_CFLAGS="$($(tc-getPKG_CONFIG) --cflags cblas)"
+		export CBLAS_LIBS="$($(tc-getPKG_CONFIG) --libs flexiblas)"
+		export CBLAS_CFLAGS="$($(tc-getPKG_CONFIG) --cflags flexiblas)"
 	fi
 
 	econf \
