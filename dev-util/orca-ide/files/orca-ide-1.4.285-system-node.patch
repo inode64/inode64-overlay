@@ -22,7 +22,7 @@ Gentoo specific, not sent upstream.
 
 --- a/config/scripts/native-build/build-journal-file-lock.mjs
 +++ b/config/scripts/native-build/build-journal-file-lock.mjs
-@@ -13,6 +13,10 @@
+@@ -13,6 +13,10 @@ import { MACOS_DEPLOYMENT_TARGET } from './posix/build-provider-exec.mjs'
  
  // Reuse the desktop glibc-floor Docker image for desktop packaging; server slots follow
  // build-provider-exec: floor/musl runners compile dynamically, newer Linux hosts link statically.
@@ -33,7 +33,7 @@ Gentoo specific, not sent upstream.
  const LINUX_HARDENING = [
    '-fstack-protector-strong',
    '-D_FORTIFY_SOURCE=2',
-@@ -116,7 +120,16 @@
+@@ -116,7 +120,16 @@ export function buildJournalFileLock(
          `/Fe:${output}`,
          `/Fo:${output}.obj`
        ]
@@ -51,7 +51,7 @@ Gentoo specific, not sent upstream.
          '-O2',
          '-Wall',
          '-Wextra',
-@@ -138,7 +151,7 @@
+@@ -138,7 +151,7 @@ export function buildJournalFileLock(
    }
    const compilerEnvironment = windows ? initializeWindowsNativeToolchain() : undefined
    const result = run({
@@ -62,7 +62,7 @@ Gentoo specific, not sent upstream.
      env: compilerEnvironment
 --- a/config/scripts/native-build/posix/build-provider-exec.mjs
 +++ b/config/scripts/native-build/posix/build-provider-exec.mjs
-@@ -23,6 +23,10 @@
+@@ -23,6 +23,10 @@ import { linuxNativeToolchainImage } from '../linux/build-wayland-clipboard.mjs'
  const PROVIDER_EXEC_EXECUTABLE = 'orca-provider-exec'
  // Equals the desktop's minimumSystemVersion; the pinned server Node needs a newer macOS anyway.
  export const MACOS_DEPLOYMENT_TARGET = '13.4'
@@ -73,7 +73,7 @@ Gentoo specific, not sent upstream.
  const SOURCE = 'native/provider-exec/provider-exec.c'
  const WARNINGS = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror']
  const LINUX_HARDENING = [
-@@ -173,7 +177,10 @@
+@@ -173,7 +177,10 @@ export function buildProviderExec({
        output
      ])
    } else if (toolchain === 'host') {
@@ -87,7 +87,7 @@ Gentoo specific, not sent upstream.
      const image = linuxNativeToolchainImage(root, docker)
 --- a/config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs
 +++ b/config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs
-@@ -83,7 +83,9 @@
+@@ -83,7 +83,9 @@ async function main() {
    const outputDir = resolve(argument('--out-dir') ?? join(root, 'out', 'orcad'))
    const isCurrent = target === currentTarget()
    ensurePrebuildSlot(target, isCurrent)
@@ -100,7 +100,7 @@ Gentoo specific, not sent upstream.
      args: [
 --- a/config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs
 +++ b/config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs
-@@ -224,10 +224,13 @@
+@@ -232,10 +232,13 @@ function linuxSlotRecord(slot, slotDir, libc) {
      }
      return { glibc: null }
    }
@@ -120,7 +120,7 @@ Gentoo specific, not sent upstream.
    if (isCompatSlot(slot)) {
 --- a/config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs
 +++ b/config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs
-@@ -63,6 +63,10 @@
+@@ -63,6 +63,10 @@ export async function fetchPinnedFile({ url, destination, sha256 }) {
  
  // Keep --nodedir per target: Windows links architecture-specific Release/node.lib absent from the headers tarball.
  export async function preparePinnedNodeDir({ target, workDir, cacheDir = pinnedNodeCacheDir() }) {
@@ -133,7 +133,7 @@ Gentoo specific, not sent upstream.
      url: nodeRuntimeHeadersUrl(),
 --- a/config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs
 +++ b/config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,7 @@ import { dirname, join, relative, resolve } from 'node:path'
  import { c as createTar } from 'tar'
  import {
    ORCAD_NODE_RUNTIME_DIR_PREFIX,
@@ -141,7 +141,7 @@ Gentoo specific, not sent upstream.
    ORCAD_RUNTIMES_DIRNAME,
    ORCAD_SERVER_ENTRY_FILENAME,
    ORCAD_TEMPLATE_MANIFEST_FILENAME,
-@@ -113,6 +114,11 @@
+@@ -113,6 +114,11 @@ function stageSlot(templateDir, target, slotDir) {
        isOrcadExecutableArtifact(filename)
      )
    }
@@ -153,7 +153,7 @@ Gentoo specific, not sent upstream.
    // Hashed like a desktop slot without the optional browser, which this tarball omits.
    const version = computeOrcadFullVersion(slotDir, { target, agentBrowserFilename: null })
    writeFileSync(join(slotDir, ORCAD_VERSION_FILENAME), `${version}\n`)
-@@ -122,7 +128,7 @@
+@@ -122,7 +128,7 @@ function stageSlot(templateDir, target, slotDir) {
  // Why sh: it must run before any Node exists on the host. ELECTRON_RUN_AS_NODE=1 is how the packaged
  // app's CLI runs, and the CLI strips it from the server's environment; the other two would point
  // `serve` at a desktop app this install does not have.
@@ -162,7 +162,7 @@ Gentoo specific, not sent upstream.
    return `#!/bin/sh
  # Orca server-only launcher: runs the bundled Orca CLI under the bundled Node.
  set -e
-@@ -131,7 +137,7 @@
+@@ -131,7 +137,7 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
    self=$resolved
  fi
  root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
@@ -171,7 +171,7 @@ Gentoo specific, not sent upstream.
  unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME
  ELECTRON_RUN_AS_NODE=1
  export ELECTRON_RUN_AS_NODE
-@@ -207,25 +213,33 @@
+@@ -207,25 +213,33 @@ export async function packOrcaServerArtifact({ templateDir, target, outDir }) {
      `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
      orcadNodeRuntimeExecutable(target)
    ].join('/')
@@ -216,7 +216,7 @@ Gentoo specific, not sent upstream.
    rmSync(archive, { force: true })
 --- a/config/scripts/orcad-distribution/server-bundle/orcad-watcher-package.mjs
 +++ b/config/scripts/orcad-distribution/server-bundle/orcad-watcher-package.mjs
-@@ -47,6 +47,10 @@
+@@ -47,6 +47,10 @@ export function verifyWatcherArchive(bytes, integrity) {
  
  // Fetch only these small release assets; ordinary installs remain host-only.
  export async function materializeWatcherPackage(target) {
@@ -229,7 +229,7 @@ Gentoo specific, not sent upstream.
    const { integrity, url } = watcherPackageIdentity(target, version, lockfile)
 --- a/config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs
 +++ b/config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs
-@@ -160,6 +160,10 @@
+@@ -161,6 +161,10 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion) {
  function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
    const templateDir = join(resourcesDir, 'orcad-template')
    const manifest = requireRecord(readManifest(templateDir), 'manifest')
@@ -237,12 +237,12 @@ Gentoo specific, not sent upstream.
 +  if (process.env.ORCA_SYSTEM_NODE && targets === ORCAD_TEMPLATE_TARGETS) {
 +    targets = Object.keys(requireRecord(manifest.targets, 'targets'))
 +  }
-   if (![TEMPLATE_SCHEMA_VERSION, 4].includes(manifest.schemaVersion)) {
+   if (![TEMPLATE_SCHEMA_VERSION, 4, 5].includes(manifest.schemaVersion)) {
      throw new Error(
-       `[verify-packaged-orcad-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION} or 4`
+       `[verify-packaged-orcad-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION}, 4, or 5`
 --- a/src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
 +++ b/src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
-@@ -37,6 +37,10 @@
+@@ -37,6 +37,10 @@ export function resolveBundledOrcadRuntime(directory: string): string | null {
      throw new OrcadBundledRuntimeError(`The bundled Orca runtime target is invalid: ${target}`)
    }
    const executableSha256 = readFileSync(markerPath, 'utf8').trim()

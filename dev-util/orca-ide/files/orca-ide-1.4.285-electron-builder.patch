@@ -2,7 +2,8 @@ Package the desktop app with electron-builder --dir on a Gentoo host:
 
 - skip the CI-only beforePack/afterPack checks (dark build, native variants,
   Docker-built helpers, glibc 2.31 floor of the AppImage, daemon boot and
-  packaged resources smoke tests); the ebuild builds the native helpers;
+  packaged resources smoke tests); the ebuild builds the native helpers,
+  except orca-sidecar, the optional Rust file watcher;
 - with ORCA_SYSTEM_NODE set, do not bundle the pinned Node in
   resources/node-runtime, which the ebuild links to the system Node, and
   skip the beforeBuild rebuild, which fetches Electron into node_modules:
@@ -14,7 +15,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -416,36 +416,11 @@
+@@ -450,51 +450,11 @@ module.exports = {
    },
    // electron-builder calls this with the context alone. The second parameter is the bundle root,
    // so a test can point the guard at a scratch bundle instead of needing the repo's out/ built.
@@ -38,25 +39,40 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 -    if (context.electronPlatformName !== 'win32') {
 -      ensureProviderExec(context.electronPlatformName, context.arch)
 -    }
--    return import('./scripts/native-build/build-journal-file-lock.mjs').then(
--      ({ buildJournalFileLock }) => {
--        const lockName =
--          context.electronPlatformName === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock'
+-    return Promise.all([
+-      import('./scripts/native-build/build-journal-file-lock.mjs').then(
+-        ({ buildJournalFileLock }) => {
+-          const lockName =
+-            context.electronPlatformName === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock'
+-          const arch = normalizeElectronArchitecture(context.arch)
+-          buildJournalFileLock(
+-            join(__dirname, '..', journalFileLockBuildDir, arch, lockName),
+-            arch,
+-            {
+-              glibcFloor: context.electronPlatformName === 'linux' ? 'desktop' : false
+-            }
+-          )
+-        }
+-      ),
+-      import('./scripts/native-build/build-orca-sidecar.mjs').then(({ buildOrcaSidecar }) => {
+-        const sidecarName =
+-          context.electronPlatformName === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
 -        const arch = normalizeElectronArchitecture(context.arch)
--        buildJournalFileLock(join(__dirname, '..', journalFileLockBuildDir, arch, lockName), arch, {
--          glibcFloor: context.electronPlatformName === 'linux' ? 'desktop' : false
+-        buildOrcaSidecar(join(__dirname, '..', orcaSidecarBuildDir, arch, sidecarName), arch, {
+-          platform: context.electronPlatformName,
+-          optional: true
 -        })
--      }
--    )
+-      })
+-    ])
 +  beforePack: () => {
 +    // Gentoo: skip upstream CI-only checks (dark-build, native-variant, bundled
 +    // ripgrep, process-host, orcad template, mobile-web assertions) and the
 +    // Docker-built native helpers (wayland clipboard, provider-exec, journal
-+    // file-lock). The ebuild builds the helpers it needs natively.
++    // file-lock, orca-sidecar). The ebuild builds the helpers it needs natively.
    },
    afterPack: async (context) => {
-     const resourcesDir =
-@@ -518,14 +493,19 @@
+     if (context.electronPlatformName === 'win32') {
+@@ -585,14 +545,19 @@ module.exports = {
      if (context.electronPlatformName === 'linux') {
        const targetArch = { 1: 'x64', 3: 'arm64' }[context.arch]
        // Before the floor gate, so the bundled Node is held to the same glibc floor.
@@ -81,7 +97,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      // Smoke only host-runnable slices: daemon JS loads target-arch node-pty. Arch enum ia32=0, x64=1, armv7l=2, arm64=3, universal=4.
      const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
      const hostArchEnum = archEnumByNodeArch[process.arch]
-@@ -534,31 +514,15 @@
+@@ -601,31 +566,15 @@ module.exports = {
        verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
        verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
      }
@@ -116,9 +132,9 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      finalizePackagedRipgrep(resourcesDir)
      const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
        filename.startsWith('agent-browser-')
-@@ -849,7 +813,9 @@
-     // Why: only an AppImage's files can vanish under a running daemon (see appimage-node-runtime.cjs).
-     fpm: appImageNodeRuntimeFpmArgs
+@@ -964,7 +913,9 @@ module.exports = {
+     // rpmbuild's /usr/lib/.build-id links conflict with those apps' RPMs (e.g. Slack) on install.
+     fpm: [...appImageNodeRuntimeFpmArgs, '--rpm-rpmbuild-define=_build_id_links none']
    },
 -  beforeBuild: electronBuilderNativeRebuild,
 +  // Gentoo: the ebuild has built node-pty, an N-API addon, against the system Electron; the

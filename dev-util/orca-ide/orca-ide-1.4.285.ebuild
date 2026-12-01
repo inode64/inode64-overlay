@@ -6,8 +6,8 @@ EAPI=8
 NODEJS_MANAGER="pnpm"
 inherit desktop multiprocessing nodejs optfeature systemd toolchain-funcs xdg
 
-# The Electron major that package.json pins.
-ELECTRON_SLOT="43"
+# The Electron major that package.json pins; src_prepare checks it.
+ELECTRON_SLOT="45"
 ORCA_TARGET="linux-x64-glibc"
 
 DESCRIPTION="IDE to run coding agents in parallel, each in its own git worktree"
@@ -49,15 +49,17 @@ RDEPEND="
 DEPEND="wayland? ( dev-libs/wayland )"
 BDEPEND="
 	>=net-libs/nodejs-24:*
+	dev-vcs/git
 	gui? ( dev-util/electron-bin:${ELECTRON_SLOT} )
 "
 
 # Prebuilt by upstream and shipped through npm: the agent-browser driver, the
-# file watcher and the koffi FFI addons.
+# file watcher, the koffi FFI addons and the speech-to-text libraries.
 QA_PREBUILT="
 	usr/lib*/${PN}/resources/agent-browser-*
 	usr/lib*/${PN}/*/watcher.node
 	usr/lib*/${PN}/resources/node_modules/@koromix/*
+	usr/lib*/${PN}/resources/node_modules/@transcribe-cpp/*
 "
 
 src_unpack() {
@@ -66,14 +68,24 @@ src_unpack() {
 
 src_prepare() {
 	local PATCHES=(
-		"${FILESDIR}"/${PN}-1.4.274-build-commit.patch
+		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
 		"${FILESDIR}"/${PN}-1.4.274-no-auto-update.patch
-		"${FILESDIR}"/${PN}-1.4.274-system-node.patch
-		"${FILESDIR}"/${PN}-1.4.274-electron-builder.patch
+		"${FILESDIR}"/${PN}-1.4.285-system-node.patch
+		"${FILESDIR}"/${PN}-1.4.285-electron-builder.patch
 	)
 	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.274-no-wayland-clipboard.patch )
 
 	default
+
+	if use gui; then
+		# The app is built for that Electron: on a new major it would run on an
+		# older runtime than its code expects.
+		local electron
+		electron=$(node -p 'require("./package.json").devDependencies.electron') ||
+			die "Failed to read the Electron version of package.json"
+		[[ ${electron%%.*} == "${ELECTRON_SLOT}" ]] ||
+			die "package.json pins Electron ${electron}, but ELECTRON_SLOT is ${ELECTRON_SLOT}"
+	fi
 }
 
 src_compile() {
@@ -84,8 +96,12 @@ src_compile() {
 	# config/pnpmfile.cjs links the dependencies from a store shared by the
 	# user unless it runs under CI.
 	export CI=true
-	# The official skills that the app installs clone this ref.
-	export ORCA_BUILD_COMMIT="v${PV}"
+	# The official skills that the app installs clone this commit, which git
+	# archive stamps in the release tarball.
+	ORCA_BUILD_SOURCE_COMMIT=$(gzip -dc "${DISTDIR}/${P}.tar.gz" | head -c 1024 | git get-tar-commit-id)
+	[[ ${ORCA_BUILD_SOURCE_COMMIT} =~ ^[0-9a-f]{40}$ ]] ||
+		die "Failed to read the commit of ${P}.tar.gz"
+	export ORCA_BUILD_SOURCE_COMMIT
 	# See the system-node patch: no pinned Node, no downloads.
 	export ORCA_SYSTEM_NODE="${EPREFIX}/usr/bin/node"
 	export ORCA_SYSTEM_NODEDIR="${node_prefix}"
@@ -154,6 +170,10 @@ orca_compile_gui() {
 		-o native/provider-exec/.build/linux-x64/orca-provider-exec || die
 	${cc} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} native/journal-file-lock/main.c \
 		-o native/journal-file-lock/.build/x64/journal-file-lock || die
+	# orca-sidecar, the Rust file watcher, needs crates that are not fetched:
+	# its directory stays empty, as upstream leaves it without cargo, and the
+	# app uses its Node watcher.
+	mkdir -p native/orca-sidecar/.build/x64 || die
 	if use wayland; then
 		mkdir -p native/wayland-clipboard/.build/x64 || die
 		${cc} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} native/wayland-clipboard/wayland-clipboard.c \

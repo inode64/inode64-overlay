@@ -21,5 +21,11 @@ fi
 # The app resolves everything relative to process.resourcesPath, which would
 # otherwise be the resources directory of the Electron runtime.
 export ELECTRON_FORCE_IS_PACKAGED=1
+# The Rust file watcher (orca-sidecar) and terminal daemon (orca-terminal-host)
+# are not built: they need network to fetch their crates. Both are looked up
+# under the current directory when absent from resources/bin, so the app would
+# run a binary from whatever directory it was started in, maybe an untrusted
+# repository. Disabling them falls back to the Node implementations.
+export ORCA_USE_RUST_WATCHER=0 ORCA_USE_RUST_DAEMON=0
 exec @ELECTRON@ --require @APPDIR@/resources/resources-path-override.cjs \
 	@APPDIR@/resources/app.asar "${flags[@]}" "$@"
