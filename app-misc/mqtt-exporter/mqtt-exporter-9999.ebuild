@@ -26,6 +26,8 @@ RDEPEND="
 	dev-python/prometheus-client[${PYTHON_USEDEP}]
 "
 
+PATCHES=( "${FILESDIR}/${PN}-prometheus-client-021.patch" )
+
 EPYTEST_PLUGINS=( pytest-mock )
 distutils_enable_tests pytest
 
