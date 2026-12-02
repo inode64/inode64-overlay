@@ -55,9 +55,11 @@ LICENSE="Blackmagic"
 SLOT="0"
 KEYWORDS="-* ~amd64"
 IUSE="bundled-libs developer video_cards_amdgpu video_cards_nvidia"
-RESTRICT="fetch mirror strip test"
+RESTRICT="bindist fetch mirror strip test"
 
 # Runtime dependencies of the prebuilt executables and Qt plugins.
+# gcc[openmp] provides libgomp.so.1: being in @system does not guarantee the
+# USE flag, which gcc >= 13.1 no longer enables by default (bug #890999).
 RDEPEND="
 	app-arch/brotli
 	app-arch/lz4
@@ -73,6 +75,7 @@ RDEPEND="
 	media-libs/glu
 	sys-apps/dbus
 	sys-apps/pciutils
+	sys-devel/gcc[openmp]
 	sys-libs/glibc
 	sys-libs/libxcrypt[compat]
 	sys-libs/mtdev
@@ -180,10 +183,17 @@ src_prepare() {
 	LC_ALL=C sed -i 's|/usr/bin/evince|xdg-open       |g' bin/resolve || die
 
 	# Set installation directory
-	sed -i -e "s|RESOLVE_INSTALL_LOCATION|${PKG_HOME}|g" share/*.desktop share/*.directory || die
+	sed -i -e "s|RESOLVE_INSTALL_LOCATION|${PKG_HOME}|g" \
+		share/*.desktop share/*.directory share/*.menu || die
 
 	# Fix categories
 	sed -i -e "s|=Video|=AudioVideo|g" share/*.desktop || die
+
+	# Lets docks and task bars match the running window to its launcher.
+	# Insert it into [Desktop Entry]: appending could land in another group.
+	if ! grep -q '^StartupWMClass=' share/DaVinciResolve.desktop; then
+		sed -i '/^\[Desktop Entry\]/a StartupWMClass=resolve' share/DaVinciResolve.desktop || die
+	fi
 
 	# Remove glib-2.0 compiled with old pango
 	# And fix Davinci Resolve: libpango undefined symbol: g_string_free_and_steal
