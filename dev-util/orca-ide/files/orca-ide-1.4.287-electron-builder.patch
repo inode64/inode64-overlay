@@ -3,11 +3,15 @@ Package the desktop app with electron-builder --dir on a Gentoo host:
 - skip the CI-only beforePack/afterPack checks (dark build, native variants,
   Docker-built helpers, glibc 2.31 floor of the AppImage, daemon boot and
   packaged resources smoke tests); the ebuild builds the native helpers,
-  except orca-sidecar, the optional Rust file watcher;
+  except the optional Rust ones: orca-sidecar, the file watcher, and
+  orca-terminal-host, the PTY daemon that is opt-in on Linux
+  (ORCA_USE_RUST_DAEMON=1);
 - with ORCA_SYSTEM_NODE set, do not bundle the pinned Node in
   resources/node-runtime, which the ebuild links to the system Node, and
   skip the beforeBuild rebuild, which fetches Electron into node_modules:
   the ebuild has built node-pty, an N-API addon, against the system one.
+
+verifyPackagedMainChunks, new in 1.4.287, stays: it only reads app.asar.
 
 Based on the PF4Public overlay
 (dev-util/orca/files/relax-ci-verification-hooks-r2.patch, with the
@@ -15,7 +19,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -450,51 +450,11 @@ module.exports = {
+@@ -462,68 +462,12 @@
    },
    // electron-builder calls this with the context alone. The second parameter is the bundle root,
    // so a test can point the guard at a scratch bundle instead of needing the repo's out/ built.
@@ -62,17 +66,35 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 -          platform: context.electronPlatformName,
 -          optional: true
 -        })
--      })
+-      }),
+-      import('./scripts/native-build/build-orca-terminal-host.mjs').then(
+-        ({ buildOrcaTerminalHost }) => {
+-          const binName =
+-            context.electronPlatformName === 'win32'
+-              ? 'orca-terminal-host.exe'
+-              : 'orca-terminal-host'
+-          const arch = normalizeElectronArchitecture(context.arch)
+-          buildOrcaTerminalHost(
+-            join(__dirname, '..', orcaTerminalHostBuildDir, arch, binName),
+-            arch,
+-            {
+-              platform: context.electronPlatformName,
+-              optional: true
+-            }
+-          )
+-        }
+-      )
 -    ])
 +  beforePack: () => {
 +    // Gentoo: skip upstream CI-only checks (dark-build, native-variant, bundled
 +    // ripgrep, process-host, orcad template, mobile-web assertions) and the
 +    // Docker-built native helpers (wayland clipboard, provider-exec, journal
-+    // file-lock, orca-sidecar). The ebuild builds the helpers it needs natively.
++    // file-lock) and the Rust ones (orca-sidecar, orca-terminal-host). The
++    // ebuild builds the helpers it needs natively.
    },
    afterPack: async (context) => {
      if (context.electronPlatformName === 'win32') {
-@@ -585,14 +545,19 @@ module.exports = {
+@@ -614,14 +558,19 @@
      if (context.electronPlatformName === 'linux') {
        const targetArch = { 1: 'x64', 3: 'arm64' }[context.arch]
        // Before the floor gate, so the bundled Node is held to the same glibc floor.
@@ -94,10 +116,10 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      }
 -    verifyPackagedMainRuntimeDeps(resourcesDir)
 +    // Gentoo: skip the packaged main-runtime dependency check (CI guard).
+     verifyPackagedMainChunks(resourcesDir)
      // Smoke only host-runnable slices: daemon JS loads target-arch node-pty. Arch enum ia32=0, x64=1, armv7l=2, arm64=3, universal=4.
      const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
-     const hostArchEnum = archEnumByNodeArch[process.arch]
-@@ -601,31 +566,15 @@ module.exports = {
+@@ -631,31 +580,15 @@
        verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
        verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
      }
@@ -132,7 +154,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      finalizePackagedRipgrep(resourcesDir)
      const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
        filename.startsWith('agent-browser-')
-@@ -964,7 +913,9 @@ module.exports = {
+@@ -1002,7 +935,9 @@
      // rpmbuild's /usr/lib/.build-id links conflict with those apps' RPMs (e.g. Slack) on install.
      fpm: [...appImageNodeRuntimeFpmArgs, '--rpm-rpmbuild-define=_build_id_links none']
    },

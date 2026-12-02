@@ -71,7 +71,7 @@ src_prepare() {
 		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
 		"${FILESDIR}"/${PN}-1.4.274-no-auto-update.patch
 		"${FILESDIR}"/${PN}-1.4.285-system-node.patch
-		"${FILESDIR}"/${PN}-1.4.285-electron-builder.patch
+		"${FILESDIR}"/${PN}-1.4.287-electron-builder.patch
 	)
 	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.274-no-wayland-clipboard.patch )
 
@@ -170,10 +170,11 @@ orca_compile_gui() {
 		-o native/provider-exec/.build/linux-x64/orca-provider-exec || die
 	${cc} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} native/journal-file-lock/main.c \
 		-o native/journal-file-lock/.build/x64/journal-file-lock || die
-	# orca-sidecar, the Rust file watcher, needs crates that are not fetched:
-	# its directory stays empty, as upstream leaves it without cargo, and the
-	# app uses its Node watcher.
-	mkdir -p native/orca-sidecar/.build/x64 || die
+	# orca-sidecar, the Rust file watcher, and orca-terminal-host, the Rust PTY
+	# daemon, need crates that are not fetched: their directories stay empty,
+	# as upstream leaves them without cargo, and the app uses its Node watcher
+	# and daemon (the Rust daemon is opt-in on Linux).
+	mkdir -p native/{orca-sidecar,orca-terminal-host}/.build/x64 || die
 	if use wayland; then
 		mkdir -p native/wayland-clipboard/.build/x64 || die
 		${cc} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} native/wayland-clipboard/wayland-clipboard.c \
