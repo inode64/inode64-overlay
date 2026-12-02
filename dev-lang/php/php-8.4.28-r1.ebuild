@@ -154,6 +154,7 @@ BDEPEND="
 PATCHES=(
 	"${FILESDIR}/php-8.4-gd2-disabled-diagnostic.patch"
 	"${FILESDIR}/php-8.4-proc-nice-pid-namespace.patch"
+	"${FILESDIR}/php-8.4-jit-trait-clone-self.patch"
 	"${FILESDIR}/php-set-fpm-test-executable.patch"
 	"${FILESDIR}/php-8.3.31-ipv6-printing-test-fix.patch"
 	"${FILESDIR}/php-8.5-musl-pathconf.patch"

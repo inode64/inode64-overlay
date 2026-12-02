@@ -1,0 +1,342 @@
+Backport of php-src commit 62a2b3d8c9e2 (GH-23572) to PHP 8.4
+
+Trait methods copied into the classes that use them share their opcodes,
+and the tracing JIT shares their traces. The optimizer resolved `new self`
+and `self::`/`parent::` static properties to the scope of the copy that
+was traced first. A trait method such as
+
+    $self = new self(); $self->prop = $value;
+
+then wrote the typed property at the offset of another class, outside a
+smaller object, and crashed in zend_jit_assign_to_typed_prop or silently
+overwrote the neighbouring heap block.
+
+Only the Zend/Optimizer part of the upstream commit applies: PHP 8.4 has
+no zend_get_known_class() in the JIT. Without it, gh23572_004.phpt and
+gh26029.phpt fail on 8.4.28; the other upstream tests already pass.
+
+https://github.com/php/php-src/issues/23572
+https://github.com/php/php-src/issues/26029
+https://github.com/php/php-src/commit/62a2b3d8c9e270c54387edb1fd44d72891d99e57
+
+--- a/Zend/Optimizer/zend_inference.c
++++ b/Zend/Optimizer/zend_inference.c
+@@ -2467,7 +2467,7 @@ static const zend_property_info *zend_fe
+ 	const zend_property_info *prop_info = NULL;
+ 	if (opline->op1_type == IS_CONST) {
+ 		zend_class_entry *ce = NULL;
+-		if (opline->op2_type == IS_UNUSED) {
++		if (opline->op2_type == IS_UNUSED && !(op_array->fn_flags & ZEND_ACC_TRAIT_CLONE)) {
+ 			int fetch_type = opline->op2.num & ZEND_FETCH_CLASS_MASK;
+ 			switch (fetch_type) {
+ 				case ZEND_FETCH_CLASS_SELF:
+--- a/Zend/Optimizer/zend_optimizer.c
++++ b/Zend/Optimizer/zend_optimizer.c
+@@ -863,6 +863,7 @@ zend_class_entry *zend_optimizer_get_cla
+ 			return zend_optimizer_get_class_entry(script, op_array, Z_STR_P(op1 + 1));
+ 		}
+ 	} else if (opline->op1_type == IS_UNUSED && op_array->scope
++			&& !(op_array->fn_flags & ZEND_ACC_TRAIT_CLONE)
+ 			&& !(op_array->scope->ce_flags & ZEND_ACC_TRAIT)
+ 			&& ((opline->op1.num & ZEND_FETCH_CLASS_MASK) == ZEND_FETCH_CLASS_SELF
+ 				|| ((opline->op1.num & ZEND_FETCH_CLASS_MASK) == ZEND_FETCH_CLASS_STATIC
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh23572.phpt
+@@ -0,0 +1,85 @@
++--TEST--
++GH-23572: Tracing JIT calls the wrong self/parent static method from trait clones
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.jit=tracing
++opcache.jit_buffer_size=16M
++opcache.jit_hot_func=2
++opcache.jit_hot_loop=255
++opcache.jit_hot_return=255
++opcache.jit_hot_side_exit=255
++--FILE--
++<?php
++class ParentA {
++    public static function method() {
++        return 'parent A';
++    }
++}
++
++class ParentB {
++    public static function method() {
++        return 'parent B';
++    }
++}
++
++trait T {
++    public function callParent() {
++        return parent::method();
++    }
++
++    public function callSelf() {
++        return self::method();
++    }
++}
++
++class A extends ParentA {
++    use T;
++
++    public static function method() {
++        return 'self A';
++    }
++}
++
++class B extends ParentB {
++    use T;
++
++    public static function method() {
++        return 'self B';
++    }
++}
++
++$a = new A;
++$b = new B;
++
++for ($i = 0; $i < 4; $i++) {
++    var_dump($a->callParent());
++}
++var_dump($b->callParent());
++var_dump($b->callParent());
++var_dump($a->callParent());
++
++for ($i = 0; $i < 4; $i++) {
++    var_dump($a->callSelf());
++}
++var_dump($b->callSelf());
++var_dump($b->callSelf());
++var_dump($a->callSelf());
++?>
++--EXPECT--
++string(8) "parent A"
++string(8) "parent A"
++string(8) "parent A"
++string(8) "parent A"
++string(8) "parent B"
++string(8) "parent B"
++string(8) "parent A"
++string(6) "self A"
++string(6) "self A"
++string(6) "self A"
++string(6) "self A"
++string(6) "self B"
++string(6) "self B"
++string(6) "self A"
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh23572_001.phpt
+@@ -0,0 +1,61 @@
++--TEST--
++GH-23572: Tracing JIT calls an instance method statically from trait clones
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.jit=tracing
++opcache.jit_buffer_size=16M
++opcache.jit_hot_func=2
++opcache.jit_max_polymorphic_calls=0
++--FILE--
++<?php
++trait T {
++    public function callSelf() {
++        return self::method();
++    }
++}
++
++class A {
++    use T;
++
++    public static function method() {
++        return 'A';
++    }
++}
++
++class B {
++    use T;
++
++    public function method() {
++        var_dump($this);
++        return 'B';
++    }
++}
++
++$a = new A;
++$b = new B;
++
++for ($i = 0; $i < 4; $i++) var_dump($a->callSelf());
++for ($i = 0; $i < 4; $i++) var_dump($b->callSelf());
++var_dump($a->callSelf());
++?>
++--EXPECTF--
++string(1) "A"
++string(1) "A"
++string(1) "A"
++string(1) "A"
++object(B)#%d (0) {
++}
++string(1) "B"
++object(B)#%d (0) {
++}
++string(1) "B"
++object(B)#%d (0) {
++}
++string(1) "B"
++object(B)#%d (0) {
++}
++string(1) "B"
++string(1) "A"
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh23572_002.phpt
+@@ -0,0 +1,22 @@
++--TEST--
++GH-23572: Function JIT resolves self:: in trait methods to the trait
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.file_update_protection=0
++opcache.jit=1205
++opcache.jit_buffer_size=16M
++--FILE--
++<?php
++trait T {
++    public function outer() { return self::inner(); }
++    public function inner() { return static::class; }
++}
++class B { use T; }
++var_dump((new B)->outer(), (new B)->outer());
++?>
++--EXPECT--
++string(1) "B"
++string(1) "B"
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh23572_003.phpt
+@@ -0,0 +1,28 @@
++--TEST--
++GH-23572: Function JIT calls a class override of a static trait method via self::
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.file_update_protection=0
++opcache.jit=1205
++opcache.jit_buffer_size=16M
++--FILE--
++<?php
++trait T {
++    public function callMethod() { return self::method(); }
++    public static function method() { return 'T'; }
++}
++class A {
++    use T;
++    public function method() {
++        $a = 1; $b = 2; $c = 3; $d = 4; $e = 5; $f = 6; $g = 7; $h = 8;
++        return get_class($this) . ($a + $b + $c + $d + $e + $f + $g + $h);
++    }
++}
++var_dump((new A)->callMethod(), (new A)->callMethod());
++?>
++--EXPECT--
++string(3) "A36"
++string(3) "A36"
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh23572_004.phpt
+@@ -0,0 +1,26 @@
++--TEST--
++GH-23572: Tracing JIT infers parent:: static property type from the wrong trait clone
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.file_update_protection=0
++opcache.jit=tracing
++opcache.jit_buffer_size=16M
++opcache.jit_hot_func=2
++--FILE--
++<?php
++class ParentA { public static int $x = 42; }
++class ParentB { public static string $x = "str"; }
++trait T {
++    public function get() { return parent::$x; }
++}
++class A extends ParentA { use T; }
++class B extends ParentB { use T; }
++var_dump((new A)->get(), (new A)->get(), (new B)->get());
++?>
++--EXPECT--
++int(42)
++int(42)
++string(3) "str"
+--- /dev/null
++++ b/ext/opcache/tests/jit/gh26029.phpt
+@@ -0,0 +1,60 @@
++--TEST--
++GH-26029: Tracing JIT writes a typed property of new self() at the offset of another trait clone
++--EXTENSIONS--
++opcache
++--INI--
++opcache.enable=1
++opcache.enable_cli=1
++opcache.file_update_protection=0
++opcache.jit=tracing
++opcache.jit_buffer_size=16M
++opcache.jit_hot_func=2
++opcache.jit_hot_loop=255
++opcache.jit_hot_return=255
++opcache.jit_hot_side_exit=255
++--FILE--
++<?php
++trait T {
++    public int|string|null $x = null;
++    public int|string|null $y = null;
++
++    public static function create(int $x, int $y): self {
++        $self = new self();
++        $self->x = $x;
++        $self->y = $y;
++        return $self;
++    }
++}
++
++class A {
++    public ?string $a = null;
++    public ?string $b = null;
++    public ?string $c = null;
++    public ?string $d = null;
++    public ?string $e = null;
++    public ?string $f = null;
++    use T;
++}
++
++class B {
++    use T;
++}
++
++for ($i = 0; $i < 10; $i++) {
++    A::create($i, $i);
++}
++for ($i = 0; $i < 10; $i++) {
++    $b = B::create($i, $i + 100);
++    if ($b->x !== $i || $b->y !== $i + 100) {
++        echo "Wrong B at $i\n";
++    }
++}
++var_dump(B::create(1, 2));
++?>
++--EXPECTF--
++object(B)#%d (2) {
++  ["x"]=>
++  int(1)
++  ["y"]=>
++  int(2)
++}
