@@ -28,7 +28,7 @@ DEPEND="
 RDEPEND="${DEPEND}
 	amqp? ( dev-php/pecl-amqp )
 	app-admin/sudo
-	>=dev-lang/php-8.2:*[bcmath,cli,ctype,curl,fileinfo,filter,fpm,gd,ldap?,mysql,mysqli,pdo,phar,posix,session,simplexml,snmp,sockets,ssl,tokenizer,unicode,xml,zip,zlib]
+	>=dev-lang/php-8.4:*[bcmath,cli,ctype,curl,fileinfo,filter,fpm,gd,ldap?,mysql,mysqli,pdo,phar,posix,session,simplexml,snmp,sockets,ssl,tokenizer,unicode,xml,zip,zlib]
 	dev-php/pecl-imagick
 	dev-php/pecl-memcache
 	ipmi? ( sys-apps/ipmitool )
@@ -78,7 +78,7 @@ src_install() {
 	find -type d -iwholename '*.github' -exec rm -rvf {} + || die
 	rm {.editorconfig,.git-blame-ignore-revs,mkdocs.yml} || die
 	rm {phpstan-baseline-deprecated.neon,phpstan-legacy.neon,phpstan-deprecated.neon,phpstan.neon,phpunit.xml} || die
-	rm -rf {.github,doc,licenses,tests} || die
+	rm -rf {.git,.github,doc,licenses,tests} || die
 	cp -r . "${ED}${LIBRENMS_HOME}" || die "Failed to install LibreNMS"
 
 	fowners -R librenms:librenms "${LIBRENMS_HOME}"
