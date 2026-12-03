@@ -141,7 +141,7 @@ Gentoo specific, not sent upstream.
    ORCAD_RUNTIMES_DIRNAME,
    ORCAD_SERVER_ENTRY_FILENAME,
    ORCAD_TEMPLATE_MANIFEST_FILENAME,
-@@ -113,6 +114,11 @@ function stageSlot(templateDir, target, slotDir) {
+@@ -123,6 +124,11 @@ function stageSlot(templateDir, target, slotDir) {
        isOrcadExecutableArtifact(filename)
      )
    }
@@ -151,9 +151,9 @@ Gentoo specific, not sent upstream.
 +    writeFileSync(join(slotDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), 'system\n')
 +  }
    // Hashed like a desktop slot without the optional browser, which this tarball omits.
-   const version = computeOrcadFullVersion(slotDir, { target, agentBrowserFilename: null })
-   writeFileSync(join(slotDir, ORCAD_VERSION_FILENAME), `${version}\n`)
-@@ -122,7 +128,7 @@ function stageSlot(templateDir, target, slotDir) {
+   const version = computeOrcadFullVersion(slotDir, {
+     target,
+@@ -136,7 +142,7 @@ function stageSlot(templateDir, target, slotDir) {
  // Why sh: it must run before any Node exists on the host. ELECTRON_RUN_AS_NODE=1 is how the packaged
  // app's CLI runs, and the CLI strips it from the server's environment; the other two would point
  // `serve` at a desktop app this install does not have.
@@ -162,7 +162,7 @@ Gentoo specific, not sent upstream.
    return `#!/bin/sh
  # Orca server-only launcher: runs the bundled Orca CLI under the bundled Node.
  set -e
-@@ -131,7 +137,7 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
+@@ -145,7 +151,7 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
    self=$resolved
  fi
  root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
@@ -171,49 +171,56 @@ Gentoo specific, not sent upstream.
  unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME
  ELECTRON_RUN_AS_NODE=1
  export ELECTRON_RUN_AS_NODE
-@@ -207,25 +213,33 @@ export async function packOrcaServerArtifact({ templateDir, target, outDir }) {
-     `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
-     orcadNodeRuntimeExecutable(target)
-   ].join('/')
--  copyVerified(
--    await ensurePinnedNodeExecutable({ target }),
--    join(staging, ...nodeRelativePath.split('/')),
--    runtimeAsset.executableSha256,
--    true
--  )
+@@ -238,6 +244,8 @@ export async function packOrcaServerArtifact({ templateDir, target, outDir }) {
+     target,
+     join(staging, SLOT_DIR)
+   )
 +  // Gentoo: the launcher runs the system Node instead of a bundled copy of the pinned one.
 +  const systemNode = process.env.ORCA_SYSTEM_NODE
-+  if (!systemNode) {
-+    copyVerified(
-+      await ensurePinnedNodeExecutable({ target }),
-+      join(staging, ...nodeRelativePath.split('/')),
-+      runtimeAsset.executableSha256,
-+      true
-+    )
-+  }
    const launcher = join(staging, ...LAUNCHER.split('/'))
    mkdirSync(dirname(launcher), { recursive: true })
--  writeFileSync(launcher, launcherScript(nodeRelativePath), { mode: 0o755 })
-+  writeFileSync(launcher, launcherScript(systemNode || `$root/${nodeRelativePath}`), {
-+    mode: 0o755
-+  })
+   if (standalone) {
+@@ -249,25 +257,31 @@ export async function packOrcaServerArtifact({ templateDir, target, outDir }) {
+       `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
+       orcadNodeRuntimeExecutable(target)
+     ].join('/')
+-    copyVerified(
+-      await ensurePinnedNodeExecutable({ target }),
+-      join(staging, ...nodeRelativePath.split('/')),
+-      runtimeAsset.executableSha256,
+-      true
+-    )
+-    writeFileSync(launcher, launcherScript(nodeRelativePath), { mode: 0o755 })
++    if (!systemNode) {
++      copyVerified(
++        await ensurePinnedNodeExecutable({ target }),
++        join(staging, ...nodeRelativePath.split('/')),
++        runtimeAsset.executableSha256,
++        true
++      )
++    }
++    writeFileSync(launcher, launcherScript(systemNode || `$root/${nodeRelativePath}`), {
++      mode: 0o755
++    })
+   }
    chmodSync(launcher, 0o755)
    const selectionEntry = join(staging, 'out', 'main', `${ORCAD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
    mkdirSync(dirname(selectionEntry), { recursive: true })
-   writeFileSync(selectionEntry, selectionEntryScript())
+   writeFileSync(selectionEntry, selectionEntryScript(standalone))
+-  const runtimeLine = standalone ? 'runtime standalone-bun' : `node ${NODE_RUNTIME_PIN.version}`
++  const runtimeLine = standalone
++    ? 'runtime standalone-bun'
++    : `node ${systemNode ? process.versions.node : NODE_RUNTIME_PIN.version}`
    writeFileSync(
      join(staging, 'VERSION'),
--    `orca ${appVersion}\norcad ${orcadVersion}\nnode ${NODE_RUNTIME_PIN.version}\ntarget ${target}\n`
-+    `orca ${appVersion}\norcad ${orcadVersion}\nnode ${systemNode ? process.versions.node : NODE_RUNTIME_PIN.version}\ntarget ${target}\n`
+     `orca ${appVersion}\norcad ${orcadVersion}\n${runtimeLine}\ntarget ${target}\n`
    )
    copyFileSync(join(root, 'LICENSE'), join(staging, 'LICENSE'))
--  await copyNodeLicense(target, join(staging, ORCAD_RUNTIMES_DIRNAME, 'NODE-LICENSE'))
-+  if (!systemNode) {
-+    await copyNodeLicense(target, join(staging, ORCAD_RUNTIMES_DIRNAME, 'NODE-LICENSE'))
-+  }
+-  if (!standalone) {
++  if (!standalone && !systemNode) {
+     await copyNodeLicense(target, join(staging, ORCAD_RUNTIMES_DIRNAME, 'NODE-LICENSE'))
+   }
  
-   const archive = join(outDir, `${name}.tar.gz`)
-   rmSync(archive, { force: true })
 --- a/config/scripts/orcad-distribution/server-bundle/orcad-watcher-package.mjs
 +++ b/config/scripts/orcad-distribution/server-bundle/orcad-watcher-package.mjs
 @@ -47,6 +47,10 @@ export function verifyWatcherArchive(bytes, integrity) {
@@ -229,7 +236,7 @@ Gentoo specific, not sent upstream.
    const { integrity, url } = watcherPackageIdentity(target, version, lockfile)
 --- a/config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs
 +++ b/config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs
-@@ -161,6 +161,10 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion) {
+@@ -169,6 +169,10 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
  function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
    const templateDir = join(resourcesDir, 'orcad-template')
    const manifest = requireRecord(readManifest(templateDir), 'manifest')
@@ -237,12 +244,12 @@ Gentoo specific, not sent upstream.
 +  if (process.env.ORCA_SYSTEM_NODE && targets === ORCAD_TEMPLATE_TARGETS) {
 +    targets = Object.keys(requireRecord(manifest.targets, 'targets'))
 +  }
-   if (![TEMPLATE_SCHEMA_VERSION, 4, 5].includes(manifest.schemaVersion)) {
+   if (![TEMPLATE_SCHEMA_VERSION, 4, 5, 6].includes(manifest.schemaVersion)) {
      throw new Error(
-       `[verify-packaged-orcad-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION}, 4, or 5`
+       `[verify-packaged-orcad-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION}, 4, 5, or 6`
 --- a/src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
 +++ b/src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
-@@ -37,6 +37,10 @@ export function resolveBundledOrcadRuntime(directory: string): string | null {
+@@ -43,6 +43,10 @@ export function resolveBundledOrcadRuntime(directory: string): string | null {
      throw new OrcadBundledRuntimeError(`The bundled Orca runtime target is invalid: ${target}`)
    }
    const executableSha256 = readFileSync(markerPath, 'utf8').trim()
