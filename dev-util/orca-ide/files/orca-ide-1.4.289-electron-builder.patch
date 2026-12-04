@@ -19,7 +19,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -462,68 +462,12 @@
+@@ -473,84 +473,12 @@
    },
    // electron-builder calls this with the context alone. The second parameter is the bundle root,
    // so a test can point the guard at a scratch bundle instead of needing the repo's out/ built.
@@ -62,10 +62,20 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 -        const sidecarName =
 -          context.electronPlatformName === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
 -        const arch = normalizeElectronArchitecture(context.arch)
--        buildOrcaSidecar(join(__dirname, '..', orcaSidecarBuildDir, arch, sidecarName), arch, {
--          platform: context.electronPlatformName,
--          optional: true
--        })
+-        buildOrcaSidecar(
+-          join(
+-            __dirname,
+-            '..',
+-            orcaSidecarBuildDir,
+-            `${context.electronPlatformName}-${arch}`,
+-            sidecarName
+-          ),
+-          arch,
+-          {
+-            platform: context.electronPlatformName,
+-            optional: true
+-          }
+-        )
 -      }),
 -      import('./scripts/native-build/build-orca-terminal-host.mjs').then(
 -        ({ buildOrcaTerminalHost }) => {
@@ -75,7 +85,13 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 -              : 'orca-terminal-host'
 -          const arch = normalizeElectronArchitecture(context.arch)
 -          buildOrcaTerminalHost(
--            join(__dirname, '..', orcaTerminalHostBuildDir, arch, binName),
+-            join(
+-              __dirname,
+-              '..',
+-              orcaTerminalHostBuildDir,
+-              `${context.electronPlatformName}-${arch}`,
+-              binName
+-            ),
 -            arch,
 -            {
 -              platform: context.electronPlatformName,
@@ -94,7 +110,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
    },
    afterPack: async (context) => {
      if (context.electronPlatformName === 'win32') {
-@@ -614,14 +558,19 @@
+@@ -641,14 +569,19 @@
      if (context.electronPlatformName === 'linux') {
        const targetArch = { 1: 'x64', 3: 'arm64' }[context.arch]
        // Before the floor gate, so the bundled Node is held to the same glibc floor.
@@ -119,7 +135,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      verifyPackagedMainChunks(resourcesDir)
      // Smoke only host-runnable slices: daemon JS loads target-arch node-pty. Arch enum ia32=0, x64=1, armv7l=2, arm64=3, universal=4.
      const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
-@@ -631,31 +580,15 @@
+@@ -658,31 +591,15 @@
        verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
        verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
      }
@@ -154,7 +170,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      finalizePackagedRipgrep(resourcesDir)
      const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
        filename.startsWith('agent-browser-')
-@@ -1002,7 +935,9 @@
+@@ -1043,7 +960,9 @@
      // rpmbuild's /usr/lib/.build-id links conflict with those apps' RPMs (e.g. Slack) on install.
      fpm: [...appImageNodeRuntimeFpmArgs, '--rpm-rpmbuild-define=_build_id_links none']
    },
