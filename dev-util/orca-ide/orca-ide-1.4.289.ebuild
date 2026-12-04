@@ -69,11 +69,11 @@ src_unpack() {
 src_prepare() {
 	local PATCHES=(
 		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
-		"${FILESDIR}"/${PN}-1.4.274-no-auto-update.patch
+		"${FILESDIR}"/${PN}-1.4.289-no-auto-update.patch
 		"${FILESDIR}"/${PN}-1.4.289-system-node.patch
 		"${FILESDIR}"/${PN}-1.4.289-electron-builder.patch
 	)
-	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.274-no-wayland-clipboard.patch )
+	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.289-no-wayland-clipboard.patch )
 
 	default
 

@@ -4,8 +4,8 @@ unpacked install (not an AppImage) can never be updated by it: Portage does.
 From the PF4Public overlay (dev-util/orca/files/disable-in-app-auto-update.patch).
 --- a/src/main/updater/lifecycle/updater-setup.ts
 +++ b/src/main/updater/lifecycle/updater-setup.ts
-@@ -170,9 +170,13 @@
-       this.sendErrorStatus(`The server update did not complete: ${serveHandoffFailure}`, true)
+@@ -193,9 +193,13 @@
+       })
      }
  
 -    if (!app.isPackaged) {
