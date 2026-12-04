@@ -57,10 +57,10 @@ src_install() {
 	# Called glus.sh, the name that schedules and hooks know the maintenance run by, glus runs "glus update".
 	dosym glus /usr/sbin/glus.sh
 
-	# glus update merges the updates of /etc/portage on its own: a glus.conf installed there would replace the
+	# glus update merges the updates of /etc/portage on its own: a glus.yml installed there would replace the
 	# settings of the host at its next run. The defaults go here, for a host to copy.
 	insinto /usr/share/${PN}
-	doins glus.conf lostfiles.yml
+	doins conf/glus.yml conf/lostfiles.yml
 
 	local DOCS=( README.md docs/*.md )
 	einstalldocs
@@ -68,8 +68,14 @@ src_install() {
 
 pkg_postinst() {
 	local file
-	for file in glus.conf lostfiles.yml; do
-		if [[ ! -e ${EROOT}/etc/portage/${file} ]]; then
+	for file in glus.yml lostfiles.yml; do
+		[[ -e ${EROOT}/etc/portage/${file} ]] && continue
+
+		if [[ ${file} == glus.yml && -e ${EROOT}/etc/portage/glus.conf ]]; then
+			ewarn "glus reads ${EROOT}/etc/portage/glus.conf, which is deprecated, until glus.yml"
+			ewarn "replaces it: write its settings in ${EROOT}/etc/portage/glus.yml, as"
+			ewarn "${EROOT}/usr/share/${PN}/glus.yml shows, and remove glus.conf."
+		else
 			elog "glus uses its defaults until ${EROOT}/etc/portage/${file} exists: copy"
 			elog "${EROOT}/usr/share/${PN}/${file} there to change them."
 		fi
