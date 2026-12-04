@@ -3,15 +3,17 @@
 
 EAPI=8
 
-DESCRIPTION="Gentoo Linux update system"
+inherit go-module
+
+DESCRIPTION="Gentoo Linux Utility Suite: the maintenance run and Portage tools"
 HOMEPAGE="https://github.com/inode64/glus"
 
-if [[ "${PV}" == *9999 ]] ; then
+if [[ ${PV} == *9999 ]] ; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/inode64/glus.git"
 else
-	KEYWORDS="~amd64 ~x86"
 	SRC_URI="https://github.com/inode64/glus/archive/${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64 ~x86"
 fi
 
 LICENSE="MIT"
@@ -24,7 +26,52 @@ RDEPEND="
 	virtual/mailx
 	virtual/mta
 "
+BDEPEND=">=dev-lang/go-1.27.4"
+
+src_unpack() {
+	if [[ ${PV} == *9999 ]] ; then
+		git-r3_src_unpack
+		go-module_live_vendor
+	else
+		default
+	fi
+}
+
+src_configure() {
+	go-module_src_configure
+}
 
 src_compile() {
-	:
+	local version=${PV}
+	[[ ${PV} == *9999 ]] && version=${EGIT_VERSION:0:12}
+
+	emake build VERSION="${version}"
+}
+
+src_test() {
+	ego test ./...
+}
+
+src_install() {
+	dosbin bin/glus
+	# Called glus.sh, the name that schedules and hooks know the maintenance run by, glus runs "glus update".
+	dosym glus /usr/sbin/glus.sh
+
+	# glus update merges the updates of /etc/portage on its own: a glus.conf installed there would replace the
+	# settings of the host at its next run. The defaults go here, for a host to copy.
+	insinto /usr/share/${PN}
+	doins glus.conf lostfiles.yml
+
+	local DOCS=( README.md docs/*.md )
+	einstalldocs
+}
+
+pkg_postinst() {
+	local file
+	for file in glus.conf lostfiles.yml; do
+		if [[ ! -e ${EROOT}/etc/portage/${file} ]]; then
+			elog "glus uses its defaults until ${EROOT}/etc/portage/${file} exists: copy"
+			elog "${EROOT}/usr/share/${PN}/${file} there to change them."
+		fi
+	done
 }
