@@ -97,7 +97,10 @@ src_install() {
 		systemd_douserunit usr/lib/systemd/user/warp-taskbar.service
 		domenu usr/share/applications/com.cloudflare.WarpTaskbar.desktop
 
-		doicon -s scalable usr/share/icons/hicolor/scalable/apps/*.svg
+		# The .deb links the icon to its copy under /usr/lib/warp, which
+		# lives in /usr/libexec/warp here.
+		dosym -r /usr/libexec/warp/data/flutter_assets/assets/svgs/zero-trust-orange.svg \
+			/usr/share/icons/hicolor/scalable/apps/zero-trust-orange.svg
 
 		insinto /usr/share/dbus-1/services
 		doins usr/share/dbus-1/services/com.cloudflare.WarpTaskbar.service
