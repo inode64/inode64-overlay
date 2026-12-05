@@ -451,6 +451,12 @@ nodejs_remove_dev() {
         rm -rvf "${dev_dir}" || ewarn "Failed to remove ${dev_dir}"
     done
 
+    # A "bin" entry can point into what went above, as the developer tools
+    # of @openchamber/sdk in scripts/ do, and would leave its link in .bin
+    # dangling.
+    # shellcheck disable=SC2185
+    find -path '*/.bin/*' -xtype l -delete || die
+
     # Everything above deletes files, which tends to leave whole directory
     # trees behind with nothing in them, for example the Windows only
     # third_party of node-pty. -delete implies -depth, so a parent left empty
