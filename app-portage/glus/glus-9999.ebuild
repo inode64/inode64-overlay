@@ -20,10 +20,7 @@ LICENSE="MIT"
 SLOT="0"
 
 RDEPEND="
-	app-admin/perl-cleaner
-	app-portage/gentoolkit
-	app-portage/portage-utils
-	virtual/mailx
+	sys-apps/portage
 	virtual/mta
 "
 BDEPEND=">=dev-lang/go-1.27.4"
