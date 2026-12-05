@@ -120,7 +120,9 @@ src_install() {
 	newins "${DISTDIR}/${GENTOO_LOGO}" favicon.ico
 
 	# Remove branding from others distros
-	rm -rf "${ED}"/usr/share/cockpit/branding/{arch,centos,debian,fedora,opensuse,rhel,scientific,ubuntu} || die
+	rm -rf "${ED}"/usr/share/cockpit/branding/{arch,centos,debian,fedora*,opensuse,rhel,scientific,ubuntu} || die
+	# Links to the theme of Fedora's anaconda installer, which Gentoo lacks
+	rm -f "${ED}"/usr/share/cockpit/branding/default/{anaconda-branding.css,webui-header-logo.png} || die
 
 	ewarn "Installing experimental pam configuration file"
 	ewarn "use at your own risk"
