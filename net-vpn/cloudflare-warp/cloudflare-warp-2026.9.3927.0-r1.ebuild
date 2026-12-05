@@ -77,7 +77,14 @@ src_prepare() {
 	patchelf --replace-needed libpcap.so.0.8 libpcap.so.1 "${S}"/bin/warp-dex || die
 	chrpath -d "${S}/usr/lib/warp/lib/crashpad_handler" || die
 	rm "${S}/usr/lib/warp/lib/libdartjni.so" || die
-	sed -i 's|=/bin/warp-svc|=/usr/bin/warp-svc|' lib/systemd/system/warp-svc.service || die
+	# The .deb, built for a merged-usr system, runs everything from /bin,
+	# while dobin installs into /usr/bin, the only path that also holds on
+	# a split-usr system.
+	sed -i 's|=/bin/warp-|=/usr/bin/warp-|' \
+		lib/systemd/system/warp-svc.service \
+		usr/lib/systemd/user/warp-taskbar.service \
+		usr/share/applications/com.cloudflare.{warp,WarpTaskbar}.desktop \
+		usr/share/dbus-1/services/com.cloudflare.WarpTaskbar.service || die
 }
 
 src_install() {
