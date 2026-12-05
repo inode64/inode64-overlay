@@ -18,5 +18,7 @@ depend() {
 }
 
 start_pre() {
+	# tmpfiles hands both back to root at boot.
 	checkpath -d -m 0700 -o "${CLOUDFLARED_USER:-cloudflared}:${CLOUDFLARED_GROUP:-cloudflared}" /var/log/cloudflared
+	checkpath -f -m 0600 -o "${CLOUDFLARED_USER:-cloudflared}:${CLOUDFLARED_GROUP:-cloudflared}" /var/log/cloudflared/tunnel.log
 }
