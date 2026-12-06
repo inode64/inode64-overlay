@@ -71,7 +71,7 @@ src_prepare() {
 		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
 		"${FILESDIR}"/${PN}-1.4.289-no-auto-update.patch
 		"${FILESDIR}"/${PN}-1.4.289-system-node.patch
-		"${FILESDIR}"/${PN}-1.4.289-electron-builder.patch
+		"${FILESDIR}"/${PN}-1.4.292-electron-builder.patch
 	)
 	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.289-no-wayland-clipboard.patch )
 

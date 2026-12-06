@@ -4,8 +4,10 @@ Package the desktop app with electron-builder --dir on a Gentoo host:
   Docker-built helpers, glibc 2.31 floor of the AppImage, daemon boot and
   packaged resources smoke tests); the ebuild builds the native helpers,
   except the optional Rust ones: orca-sidecar, the file watcher, and
-  orca-terminal-host, the PTY daemon that is opt-in on Linux
-  (ORCA_USE_RUST_DAEMON=1);
+  orca-terminal-host, the PTY daemon that is opt-in on Linux (the
+  experimentalRustTerminalHost setting or ORCA_USE_RUST_PTY_HOST=1); the
+  app falls back to node-pty without it, so drop the afterPack check, new
+  in 1.4.292, that requires it in resources/bin;
 - with ORCA_SYSTEM_NODE set, do not bundle the pinned Node in
   resources/node-runtime, which the ebuild links to the system Node, and
   skip the beforeBuild rebuild, which fetches Electron into node_modules:
@@ -19,7 +21,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -473,84 +473,12 @@
+@@ -477,84 +477,12 @@ module.exports = {
    },
    // electron-builder calls this with the context alone. The second parameter is the bundle root,
    // so a test can point the guard at a scratch bundle instead of needing the repo's out/ built.
@@ -95,7 +97,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
 -            arch,
 -            {
 -              platform: context.electronPlatformName,
--              optional: true
+-              optional: false
 -            }
 -          )
 -        }
@@ -110,7 +112,7 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
    },
    afterPack: async (context) => {
      if (context.electronPlatformName === 'win32') {
-@@ -641,14 +569,19 @@
+@@ -645,14 +573,19 @@ module.exports = {
      if (context.electronPlatformName === 'linux') {
        const targetArch = { 1: 'x64', 3: 'arm64' }[context.arch]
        // Before the floor gate, so the bundled Node is held to the same glibc floor.
@@ -135,9 +137,9 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      verifyPackagedMainChunks(resourcesDir)
      // Smoke only host-runnable slices: daemon JS loads target-arch node-pty. Arch enum ia32=0, x64=1, armv7l=2, arm64=3, universal=4.
      const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
-@@ -658,31 +591,15 @@
-       verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
+@@ -663,31 +596,15 @@ module.exports = {
        verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
+       assertPackagedWindowsRegistryAddon(resourcesDir, context.arch)
      }
 -    verifySkillsCliRuntime(join(resourcesDir, 'app.asar.unpacked', 'out'), resourcesDir, {
 -      executeCommands: canExecuteTargetArch
@@ -170,7 +172,19 @@ verifyPackagedPluginTypings line that its ebuild drops with sed).
      finalizePackagedRipgrep(resourcesDir)
      const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
        filename.startsWith('agent-browser-')
-@@ -1043,7 +960,9 @@
+@@ -739,9 +656,8 @@ module.exports = {
+       'bin',
+       context.electronPlatformName === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
+     )
+-    if (!existsSync(packagedTerminalHostBin)) {
+-      throw new Error(`Missing required packaged binary: ${packagedTerminalHostBin}`)
+-    }
++    // Gentoo: orca-terminal-host is not built; without it the app keeps node-pty, even with the
++    // experimental Rust terminal host setting on.
+     if (context.electronPlatformName === 'darwin') {
+       await signMacStandaloneHelper(
+         join(resourcesDir, 'bin', 'journal-file-lock'),
+@@ -1053,7 +969,9 @@ module.exports = {
      // rpmbuild's /usr/lib/.build-id links conflict with those apps' RPMs (e.g. Slack) on install.
      fpm: [...appImageNodeRuntimeFpmArgs, '--rpm-rpmbuild-define=_build_id_links none']
    },
