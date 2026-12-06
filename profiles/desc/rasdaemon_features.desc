@@ -17,4 +17,5 @@ memory-ce-pfa - Account and offline memory pages with repeated corrected errors
 memory-failure - Record the kernel memory failure (hwpoison) handling results
 memory-row-ce-pfa - Account and offline DRAM rows with repeated corrected errors
 pcie-edpc - Configure PCIe Enhanced Downstream Port Containment (eDPC) at startup
+pcie-link - Record PCI hotplug and PCIe link speed change events
 signal - Record SIGBUS signals sent for hardware memory errors (experimental)

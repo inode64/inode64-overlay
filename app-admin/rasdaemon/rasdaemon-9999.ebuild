@@ -21,7 +21,7 @@ KEYWORDS=""
 # nothing on the architectures in KEYWORDS.
 RASDAEMON_DEFAULT_FEATURES=(
 	aer devlink diskerror erst extlog mce memory-ce-pfa memory-failure
-	memory-row-ce-pfa pcie-edpc
+	memory-row-ce-pfa pcie-edpc pcie-link
 )
 # Off by default: ABRT is not packaged in Gentoo, upstream marks the generic BMC
 # reporter and the signal event as experimental, the signal event records
@@ -66,12 +66,6 @@ BDEPEND="
 		dev-python/sqlalchemy[sqlite,${PYTHON_USEDEP}]
 	')
 "
-
-# A board without DIMM labels makes ras-mc-ctl.service fail at every boot;
-# proposed in https://github.com/mchehab/rasdaemon/pull/277. Shared with 1.0.1.
-PATCHES=(
-	"${FILESDIR}/${PN}-1.0.0-ras-mc-ctl-no-labels.patch"
-)
 
 pkg_setup() {
 	python-single-r1_pkg_setup
