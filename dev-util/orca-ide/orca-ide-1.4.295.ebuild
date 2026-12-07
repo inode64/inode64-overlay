@@ -198,7 +198,12 @@ src_compile() {
 	# The postinstall step of the mobile workspace generates sources of the
 	# web client.
 	enpm --dir mobile run postinstall || die "Failed to prepare the mobile workspace"
-	enpm run build:mobile-web || die "build:mobile-web failed"
+	# build:mobile-web without its verify step, which builds the bundle twice
+	# more and requires the same buildId: esbuild emits __toESM(m, 1) or
+	# __toESM(m) for a module of react-native-reanimated depending on a race,
+	# so one build in twenty differs and about one emerge in seven failed.
+	node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs ||
+		die "Failed to build the mobile web client"
 	# Upstream compiles the C helpers of orcad with -Werror and links them
 	# statically on a glibc newer than its floor: this compiler, the cc of
 	# PATH and CC for that build, drops both and adds the flags of the user.
