@@ -66,16 +66,55 @@ src_unpack() {
 	nodejs_unpack
 }
 
+# @USAGE: <file> <function> <statement>...
+# Insert the statements at the start of a top-level function of upstream. Unlike a patch
+# hunk, this does not depend on the code around it, which upstream rewrites in almost every
+# release: it fails only when the function is gone.
+orca_guard() {
+	local file=$1 function=$2
+	shift 2
+	ORCA_STATEMENTS=$(printf '%s\n' "$@") awk -v name="${function}" '
+		$0 ~ "^(export )?(async )?function " name "\\(" { found = 1 }
+		{ print }
+		# The line that closes the parameters, maybe with a TypeScript return type.
+		found == 1 && /\)[^()]*\{$/ {
+			n = split(ENVIRON["ORCA_STATEMENTS"], statements, "\n")
+			for (i = 1; i <= n; i++) print "  " statements[i]
+			found = 2
+		}
+		END { exit found != 2 }
+	' "${file}" > "${T}"/orca-guard || die "No function ${function} in ${file}"
+	mv "${T}"/orca-guard "${file}" || die
+}
+
 src_prepare() {
 	local PATCHES=(
 		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
 		"${FILESDIR}"/${PN}-1.4.289-no-auto-update.patch
 		"${FILESDIR}"/${PN}-1.4.289-system-node.patch
-		"${FILESDIR}"/${PN}-1.4.292-electron-builder.patch
 	)
-	use wayland || PATCHES+=( "${FILESDIR}"/${PN}-1.4.289-no-wayland-clipboard.patch )
 
 	default
+
+	cp "${FILESDIR}"/${PN}-electron-builder.cjs config/electron-builder.gentoo.cjs || die
+
+	# Release gates of upstream that do not apply to a native build. The glibc floor is that
+	# of the AppImage, whereas everything here links to the host glibc.
+	orca_guard config/scripts/native-build/linux/verify-linux-glibc-floor.cjs \
+		verifyLinuxGlibcFloor 'return'
+	# orca-terminal-host is not built (see config/electron-builder.gentoo.cjs).
+	orca_guard config/scripts/desktop-distribution/runtime-verification/verify-packaged-rust-terminal-host.cjs \
+		verifyPackagedRustTerminalHostBoots 'return'
+	use wayland || orca_guard config/wayland-clipboard-resources.cjs \
+		finalizePackagedWaylandClipboard 'return'
+	# The pinned Node is not downloaded: the ebuild links resources/node-runtime to the system
+	# one.
+	orca_guard config/scripts/desktop-distribution/linux/appimage-node-runtime.cjs \
+		placeAppImageNodeRuntime 'return null'
+	# It runs the app headless to fill a V8 code cache, which only fits the exact Electron
+	# binary: the system one is updated apart from Orca, and the cache would go stale in /usr.
+	orca_guard config/scripts/generate-node-compile-cache.cjs \
+		generateNodeCompileCache 'return { skipped: true }'
 
 	if use gui; then
 		# The app is built for that Electron: on a new major it would run on an
@@ -189,7 +228,7 @@ orca_compile_gui() {
 
 	# --dir: only the unpacked app, no AppImage, deb or rpm (nor the fpm and
 	# 7-Zip downloads they need).
-	node node_modules/electron-builder/cli.js --config config/electron-builder.config.cjs \
+	node node_modules/electron-builder/cli.js --config config/electron-builder.gentoo.cjs \
 		--dir --publish=never --config.electronDist="${T}"/electron-dist ||
 		die "electron-builder failed"
 }
