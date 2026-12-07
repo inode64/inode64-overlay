@@ -91,7 +91,6 @@ src_prepare() {
 	local PATCHES=(
 		"${FILESDIR}"/${PN}-1.4.285-build-commit.patch
 		"${FILESDIR}"/${PN}-1.4.289-no-auto-update.patch
-		"${FILESDIR}"/${PN}-1.4.289-system-node.patch
 	)
 
 	default
@@ -115,6 +114,44 @@ src_prepare() {
 	# binary: the system one is updated apart from Orca, and the cache would go stale in /usr.
 	orca_guard config/scripts/generate-node-compile-cache.cjs \
 		generateNodeCompileCache 'return { skipped: true }'
+
+	# orcad, the Node.js server, runs on the system Node and builds offline. Its native
+	# addons target N-API 8, so the headers of that Node build them for any Node 24 or newer.
+	local orcad=config/scripts/orcad-distribution
+	orca_guard ${orcad}/prebuilds/pinned-node-downloads.mjs \
+		preparePinnedNodeDir 'return process.env.ORCA_SYSTEM_NODEDIR'
+	orca_guard ${orcad}/prebuilds/pinned-node-downloads.mjs \
+		ensurePinnedNodeExecutable 'return process.env.ORCA_SYSTEM_NODE'
+	orca_guard ${orcad}/prebuilds/build-orcad-node.mjs placeRuntime 'return null'
+	# The watcher binary is the one of node_modules, not a download from the npm registry.
+	orca_guard ${orcad}/server-bundle/orcad-watcher-package.mjs materializeWatcherPackage \
+		'return require.resolve(`@parcel/watcher-${target}/watcher.node`)'
+	# The template has only the target of this host, the one that can be built here.
+	orca_guard ${orcad}/template/verify-packaged-orcad-template.cjs verifyPackagedOrcadTemplate \
+		"targets = Object.keys(readManifest(join(resourcesDir, 'orcad-template'))?.targets ?? {})"
+	# The server: its launcher runs the Node it bundles, here a link to the system one, and its
+	# slot records "system" instead of the pinned Node, so that orcad accepts any Node 24 or
+	# newer. The template keeps the pinned one, which SSH deployments install on the remote
+	# host.
+	local server=${orcad}/server-artifact/pack-orcad-server-artifact.mjs
+	orca_guard ${server} copyVerified \
+		'if (source === process.env.ORCA_SYSTEM_NODE) {' \
+		'  mkdirSync(dirname(destination), { recursive: true })' \
+		"  return process.getBuiltinModule('node:fs').symlinkSync(source, destination)" \
+		'}' \
+		'if (destination.endsWith(`/${gentooRuntimeMarker}`)) {' \
+		"  return writeFileSync(destination, 'system\\n')" \
+		'}'
+	orca_guard ${server} copyNodeLicense 'return'
+	cat >> ${server} <<-'EOF' || die
+		import { ORCAD_NODE_RUNTIME_MARKER_FILENAME as gentooRuntimeMarker }
+			from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
+	EOF
+	orca_guard src/main/orcad/runtime-launch/orcad-bundled-runtime.ts resolveBundledOrcadRuntime \
+		'const gentooMarker = join(directory, ORCAD_NODE_RUNTIME_MARKER_FILENAME)' \
+		"if (existsSync(gentooMarker) && readFileSync(gentooMarker, 'utf8').trim() === 'system') {" \
+		'  return null' \
+		'}'
 
 	if use gui; then
 		# The app is built for that Electron: on a new major it would run on an
@@ -141,7 +178,7 @@ src_compile() {
 	[[ ${ORCA_BUILD_SOURCE_COMMIT} =~ ^[0-9a-f]{40}$ ]] ||
 		die "Failed to read the commit of ${P}.tar.gz"
 	export ORCA_BUILD_SOURCE_COMMIT
-	# See the system-node patch: no pinned Node, no downloads.
+	# See the guards of src_prepare: no pinned Node, no downloads.
 	export ORCA_SYSTEM_NODE="${EPREFIX}/usr/bin/node"
 	export ORCA_SYSTEM_NODEDIR="${node_prefix}"
 	# The default, Bun, needs the binary that its postinstall step links.
@@ -162,10 +199,27 @@ src_compile() {
 	# web client.
 	enpm --dir mobile run postinstall || die "Failed to prepare the mobile workspace"
 	enpm run build:mobile-web || die "build:mobile-web failed"
+	# Upstream compiles the C helpers of orcad with -Werror and links them
+	# statically on a glibc newer than its floor: this compiler, the cc of
+	# PATH and CC for that build, drops both and adds the flags of the user.
+	mkdir "${T}"/orca-cc || die
+	cat > "${T}"/orca-cc/cc <<-EOF || die
+		#!/bin/sh
+		for arg do
+			shift
+			case \${arg} in
+				-Werror|-static) ;;
+				*) set -- "\$@" "\${arg}" ;;
+			esac
+		done
+		exec $(tc-getCC) "\$@" ${CPPFLAGS} ${CFLAGS} ${LDFLAGS}
+	EOF
+	chmod +x "${T}"/orca-cc/cc || die
 	# orcad for this host. The server runs it, and the desktop app serves
 	# with it and copies it to SSH hosts of the same target; Orca builds the
 	# other targets on the remote host itself.
-	enpm run build:orcad-template --targets "${ORCA_TARGET}" ||
+	CC="${T}"/orca-cc/cc PATH="${T}/orca-cc:${PATH}" \
+		enpm run build:orcad-template --targets "${ORCA_TARGET}" ||
 		die "build:orcad-template failed"
 
 	if use server; then
