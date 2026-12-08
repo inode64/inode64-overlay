@@ -70,7 +70,10 @@ BDEPEND="
 "
 
 # inet_pton() got a 4-byte buffer for AF_INET6, which _FORTIFY_SOURCE aborts on
-PATCHES=( "${FILESDIR}/${PN}-1.6.0-wol-sockaddr.patch" )
+PATCHES=(
+	"${FILESDIR}/${PN}-1.6.0-wol-sockaddr.patch"
+	"${FILESDIR}/${PN}-1.6.0-handshake-disconnect.patch"
+)
 
 src_prepare() {
 	default
