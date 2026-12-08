@@ -1,0 +1,43 @@
+Backport the started-thread guard used by upstream guac_thread_join() to
+Guacamole 1.6.0 without importing the full threading API refactor.
+A disconnect before connect never starts the RDP thread; pthread_join() on
+its zero-initialized pthread_t is undefined and crashes on glibc.
+https://github.com/apache/guacamole-server/commit/0055e32c4f8719ccc766f0ab1952fe3ec1f9fa29
+
+--- a/src/protocols/rdp/rdp.h
++++ b/src/protocols/rdp/rdp.h
+@@ -82,6 +82,9 @@
+      */
+     pthread_t client_thread;
+ 
++    /** Whether pthread_create() succeeded for the RDP client thread. */
++    int client_thread_started;
++
+     /**
+      * Pointer to the FreeRDP client instance handling the current connection.
+      */
+--- a/src/protocols/rdp/client.c
++++ b/src/protocols/rdp/client.c
+@@ -259,8 +259,9 @@
+      */
+     guac_argv_stop();
+ 
+-    /* Wait for client thread */
+-    pthread_join(rdp_client->client_thread, NULL);
++    /* A user may leave during the handshake before starting the thread. */
++    if (rdp_client->client_thread_started)
++        pthread_join(rdp_client->client_thread, NULL);
+ 
+     /* Clean up event queue and associated signalling handle */
+     guac_fifo_destroy(&rdp_client->input_events);
+--- a/src/protocols/rdp/user.c
++++ b/src/protocols/rdp/user.c
+@@ -74,6 +74,8 @@
+                     "Unable to start RDP client thread.");
+             return 1;
+         }
++
++        rdp_client->client_thread_started = 1;
+ 
+         /* Handle inbound audio streams if audio input is enabled */
+         if (settings->enable_audio_input)

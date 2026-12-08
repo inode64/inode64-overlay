@@ -74,6 +74,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-1.6.0-wol-sockaddr.patch"
 	"${FILESDIR}/${PN}-1.6.0-handshake-disconnect.patch"
 	"${FILESDIR}/${PN}-1.6.0-rdp-link-order.patch"
+	"${FILESDIR}/${PN}-1.6.0-rdp-thread-started.patch"
 )
 
 src_prepare() {
