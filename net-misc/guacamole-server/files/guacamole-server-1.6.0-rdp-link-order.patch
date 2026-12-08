@@ -1,0 +1,62 @@
+Prefer the newly built libguac to the installed library while libtool relinks
+the RDP plugins. FreeRDP pkg-config adds the system library directory before
+the staged directory, which otherwise selects the previous libguac soname.
+
+--- a/src/protocols/rdp/Makefile.am
++++ b/src/protocols/rdp/Makefile.am
+@@ -141,7 +141,7 @@
+     -version-info 0:0:0         \
+     @CAIRO_LIBS@                \
+     @PTHREAD_LIBS@              \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguac_client_rdp_la_LIBADD = \
+     @COMMON_LTLIB@             \
+@@ -171,7 +171,7 @@
+ 
+ libguac_common_svc_client_la_LDFLAGS = \
+     -module -avoid-version -shared     \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguac_common_svc_client_la_LIBADD = \
+     @LIBGUAC_LTLIB@
+@@ -196,7 +196,7 @@
+ libguacai_client_la_LDFLAGS =      \
+     -module -avoid-version -shared \
+     @PTHREAD_LIBS@                 \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguacai_client_la_LIBADD = \
+     @COMMON_LTLIB@           \
+--- a/src/protocols/rdp/Makefile.in
++++ b/src/protocols/rdp/Makefile.in
+@@ -661,7 +661,7 @@
+     -version-info 0:0:0         \
+     @CAIRO_LIBS@                \
+     @PTHREAD_LIBS@              \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguac_client_rdp_la_LIBADD = @COMMON_LTLIB@ @LIBGUAC_LTLIB@ \
+ 	$(am__append_3)
+@@ -688,7 +688,7 @@
+ 
+ libguac_common_svc_client_la_LDFLAGS = \
+     -module -avoid-version -shared     \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguac_common_svc_client_la_LIBADD = \
+     @LIBGUAC_LTLIB@
+@@ -713,7 +713,7 @@
+ libguacai_client_la_LDFLAGS = \
+     -module -avoid-version -shared \
+     @PTHREAD_LIBS@                 \
+-    @RDP_LIBS@
++    -L$(top_builddir)/src/libguac/.libs @RDP_LIBS@
+ 
+ libguacai_client_la_LIBADD = \
+     @COMMON_LTLIB@           \
