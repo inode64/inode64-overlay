@@ -1,0 +1,257 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fco Javier Felix <ffelix@inode64.com>
+Date: Wed, 9 Dec 2026 17:15:29 +0100
+Subject: [PATCH] snmp-ups: add zeroinvalid option for readings a device
+ reports as 0
+
+Some SNMP agents answer with 0 for objects which they do not measure,
+instead of noSuchObject. An agent whose sysDescr reads "RTCS version
+03.02.00" does so for upsInputCurrent, upsInputTruePower and
+upsOutputPower of its single input and output line (see PR #3872), so
+input.current, input.realpower and output.realpower read 0 all the
+time. The SU_FLAG_ZEROINVALID flag of a mapping entry does not fit
+there: it would stop polling such an object for good on any device on
+which it once reads 0 (e.g. output.realpower without load).
+
+The new zeroinvalid option lists the variables which the device of
+this driver instance reports as 0 when it does not measure them.
+su_setinfo() withdraws such a reading of 0 (also one with decimals,
+as ambient.temperature is published), as it already does with "N/A"
+readings of SU_FLAG_NAINVALID entries, and the driver keeps polling
+the object, so a reading which is not 0 is published again. Text
+values are not affected.
+
+snmp-ups-setvar-test checks the withdrawal and the return of a listed
+reading, also with decimals, and that unlisted readings and text values
+are kept; it now builds with DRIVERS_MAIN_WITHOUT_MAIN to set the option
+via storeval().
+
+AI assistance: Claude Code with Claude Opus 5.5 prepared the change and
+the test from the field data of the device.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01N8fTR4F9KAn5GxkaCU3GA5
+---
+ docs/man/snmp-ups.txt        |  9 +++++
+ drivers/snmp-ups.c           | 43 +++++++++++++++++++---
+ drivers/snmp-ups.h           |  1 +
+ tests/Makefile.am            |  2 +-
+ tests/snmp-ups-setvar-test.c | 70 +++++++++++++++++++++++++++++++++++-
+ 5 files changed, 118 insertions(+), 7 deletions(-)
+
+diff --git a/docs/man/snmp-ups.txt b/docs/man/snmp-ups.txt
+index 6ed8d63ac..7e5e5a354 100644
+--- a/docs/man/snmp-ups.txt
++++ b/docs/man/snmp-ups.txt
+@@ -150,6 +150,15 @@ the hardware.  This will remove input.transfer.low and input.transfer.high
+ from the list of variables.  This should only be used on APCC Symmetra
+ equipment which has strangeness in the three-phase power reporting.
+ 
++*zeroinvalid*='list'::
++Comma-separated list of variables (e.g. `input.current,output.realpower`)
++which the device reports as 0 when it does not measure them, as some network
++cards do for objects of the UPS MIB which they do not implement.  The driver
++does not publish such a reading while it is 0, but keeps polling it, so it
++appears once it is not 0.  List only variables which are never 0 on that
++device while it measures them: a real reading of 0 is withdrawn as well.
++Text values are not affected (default: none).
++
+ *secLevel*='value'::
+ Set the securityLevel used for SNMPv3 messages (default=noAuthNoPriv,
+ allowed: authNoPriv,authPriv)
+diff --git a/drivers/snmp-ups.c b/drivers/snmp-ups.c
+index 929b91227..fedb9427e 100644
+--- a/drivers/snmp-ups.c
++++ b/drivers/snmp-ups.c
+@@ -183,7 +183,7 @@ static const char *mibname;
+ static const char *mibvers;
+ 
+ #define DRIVER_NAME	"Generic SNMP UPS driver"
+-#define DRIVER_VERSION	"1.43"
++#define DRIVER_VERSION	"1.44"
+ 
+ /* driver description structure */
+ upsdrv_info_t	upsdrv_info = {
+@@ -605,6 +605,8 @@ void upsdrv_makevartable(void)
+ 		"Disable transfer OIDs (use on APCC Symmetras)");
+ 	addvar(VAR_FLAG, "symmetrathreephase",
+ 		"Enable APCC three phase Symmetra quirks (use on APCC three phase Symmetras)");
++	addvar(VAR_VALUE, SU_VAR_ZEROINVALID,
++		"Comma-separated list of variables which the device reports as 0 when it does not measure them (not published while 0)");
+ 	addvar(VAR_VALUE, SU_VAR_SECLEVEL,
+ 		"Set the securityLevel used for SNMPv3 messages (default=noAuthNoPriv, allowed: authNoPriv,authPriv)");
+ 	addvar(VAR_VALUE | VAR_SENSITIVE, SU_VAR_SECNAME,
+@@ -1840,6 +1842,34 @@ static void disable_transfer_oids(void)
+ 	}
+ }
+ 
++/* Whether value is a reading of 0 of a NUT variable info_type which the
++ * "zeroinvalid" option lists; the reading may have decimals (e.g. "0.0"
++ * for ambient.temperature) */
++static bool_t su_zeroinvalid(const char *info_type, const char *value)
++{
++	const char *p = getval(SU_VAR_ZEROINVALID);
++	size_t len = strlen(info_type), toklen;
++	char *end;
++	double reading;
++
++	if (p == NULL)
++		return FALSE;
++
++	reading = strtod(value, &end);
++	if (end == value || *end != '\0' || !d_equal(reading, 0))
++		return FALSE;
++
++	while (*p != '\0') {
++		p += strspn(p, ", ");
++		toklen = strcspn(p, ", ");
++		if (toklen == len && !strncmp(p, info_type, len))
++			return TRUE;
++		p += toklen;
++	}
++
++	return FALSE;
++}
++
+ /* Universal function to add or update info element.
+  * If value is NULL, use the default one (su_info_p->dfl) if provided */
+ void su_setinfo(snmp_info_t *su_info_p, const char *value)
+@@ -1931,11 +1961,14 @@ void su_setinfo(snmp_info_t *su_info_p, const char *value)
+ 	if ((strcasecmp(su_info_p->info_type, "ups.status"))
+ 	&&  (strcasecmp(strrchr(su_info_p->info_type, '.'), ".alarm"))
+ 	) {
+-		/* A numeric lookup can identify an unavailable reading before scaling.
++		/* A numeric lookup can identify an unavailable reading before scaling,
++		 * and some devices report 0 for a reading which they do not measure
++		 * (the "zeroinvalid" option lists those).
+ 		 * Withdraw the previous reading and keep polling for its return. */
+-		if ((su_info_p->flags & SU_FLAG_NAINVALID)
+-		&& !(su_info_p->info_flags & ST_FLAG_STRING)
+-		&& value != NULL && !strcmp(value, "N/A")) {
++		if (!(su_info_p->info_flags & ST_FLAG_STRING)
++		&& value != NULL
++		&& (((su_info_p->flags & SU_FLAG_NAINVALID) && !strcmp(value, "N/A"))
++		 || su_zeroinvalid(su_info_p->info_type, value))) {
+ 			dstate_delinfo(info_type);
+ 			return;
+ 		}
+diff --git a/drivers/snmp-ups.h b/drivers/snmp-ups.h
+index bd9dbf8a6..304847515 100644
+--- a/drivers/snmp-ups.h
++++ b/drivers/snmp-ups.h
+@@ -376,6 +376,7 @@ typedef struct {
+ #define SU_VAR_SEMISTATICFREQ	"semistaticfreq"
+ #define SU_VAR_MIBS			"mibs"
+ #define SU_VAR_POLLFREQ		"pollfreq"
++#define SU_VAR_ZEROINVALID	"zeroinvalid"
+ /* SNMP v3 related parameters */
+ #define SU_VAR_SECLEVEL		"secLevel"
+ #define SU_VAR_SECNAME		"secName"
+diff --git a/tests/Makefile.am b/tests/Makefile.am
+index cac449d4f..7408efcfc 100644
+--- a/tests/Makefile.am
++++ b/tests/Makefile.am
+@@ -384,7 +384,7 @@ $(SNMP_UPS_TEST_DRIVER_SOURCES):
+ TESTS += snmp-ups-setvar-test
+ snmp_ups_setvar_test_SOURCES = snmp-ups-setvar-test.c
+ nodist_snmp_ups_setvar_test_SOURCES = $(SNMP_UPS_TEST_DRIVER_SOURCES)
+-snmp_ups_setvar_test_CFLAGS = $(AM_CFLAGS) $(LIBNETSNMP_CFLAGS) -DSNMP_UPS_SETOID_TEST=1
++snmp_ups_setvar_test_CFLAGS = $(AM_CFLAGS) $(LIBNETSNMP_CFLAGS) -DSNMP_UPS_SETOID_TEST=1 -DDRIVERS_MAIN_WITHOUT_MAIN=1
+ snmp_ups_setvar_test_LDADD = $(top_builddir)/drivers/libdummy_mockdrv.la $(LIBNETSNMP_LIBS) -lm
+ snmp_ups_setvar_test_LDFLAGS = $(AM_LDFLAGS)
+ if WITH_SSL
+diff --git a/tests/snmp-ups-setvar-test.c b/tests/snmp-ups-setvar-test.c
+index 64a8dc9e6..db4bff977 100644
+--- a/tests/snmp-ups-setvar-test.c
++++ b/tests/snmp-ups-setvar-test.c
+@@ -1,4 +1,5 @@
+-/* snmp-ups-setvar-test.c - focused tests for SNMP settings and commands
++/* snmp-ups-setvar-test.c - focused tests for SNMP settings and commands,
++ *                          and for readings which are not available
+  *
+  * Copyright (C) 2026 Network UPS Tools contributors
+  *
+@@ -82,6 +83,71 @@ static int expect_result(const char *name, int actual, int expected)
+ 	return 1;
+ }
+ 
++static int expect_info(const char *name, const char *var, const char *expected)
++{
++	const char *value = dstate_getinfo(var);
++
++	if (expected == NULL ? value == NULL : (value != NULL && !strcmp(value, expected)))
++		return 0;
++
++	fprintf(stderr, "%s: %s is '%s', expected '%s'\n",
++		name, var, NUT_STRARG(value), NUT_STRARG(expected));
++	return 1;
++}
++
++/* Readings of 0 for the variables which the "zeroinvalid" option lists are
++ * withdrawn, and published again once they are not 0 */
++static int test_zeroinvalid(void)
++{
++	static snmp_info_t test_reading_info[] = {
++		snmp_info_default("input.current", 0, 0.1,
++			".1.3.6.1.2.1.33.1.3.3.1.4.0", NULL, SU_FLAG_OK, NULL),
++		snmp_info_default("output.realpower", 0, 1.0,
++			".1.3.6.1.2.1.33.1.4.4.1.4.0", NULL, SU_FLAG_OK, NULL),
++		snmp_info_default("output.current", 0, 0.1,
++			".1.3.6.1.2.1.33.1.4.4.1.3.0", NULL, SU_FLAG_OK, NULL),
++		snmp_info_default("ups.id", ST_FLAG_STRING, SU_INFOSIZE,
++			".1.3.6.1.2.1.33.1.1.5.0", NULL, SU_FLAG_OK, NULL),
++		snmp_info_default("ambient.temperature", 0, 1.0,
++			".1.3.6.1.4.1.318.1.1.10.2.3.2.1.4.1", NULL, SU_FLAG_OK, NULL),
++		snmp_info_sentinel
++	};
++	char list[] = "input.current, ups.id,output.realpower,ambient.temperature";
++	int failed = 0;
++
++	upsdrv_makevartable();
++	storeval(SU_VAR_ZEROINVALID, list);
++
++	su_setinfo(&test_reading_info[0], "0");
++	failed += expect_info("listed reading of 0", "input.current", NULL);
++
++	su_setinfo(&test_reading_info[0], "1.5");
++	failed += expect_info("listed reading", "input.current", "1.5");
++
++	su_setinfo(&test_reading_info[0], "0");
++	failed += expect_info("listed reading back to 0", "input.current", NULL);
++
++	su_setinfo(&test_reading_info[1], "0");
++	failed += expect_info("listed reading of 0, after a comma without space", "output.realpower", NULL);
++
++	su_setinfo(&test_reading_info[2], "0");
++	failed += expect_info("reading of 0 not listed", "output.current", "0");
++
++	su_setinfo(&test_reading_info[3], "0");
++	failed += expect_info("listed string of 0", "ups.id", "0");
++
++	/* snmp-ups publishes ambient.temperature with one decimal */
++	su_setinfo(&test_reading_info[4], "21.5");
++	failed += expect_info("listed reading with decimals", "ambient.temperature", "21.5");
++
++	su_setinfo(&test_reading_info[4], "0.0");
++	failed += expect_info("listed reading of 0 with decimals", "ambient.temperature", NULL);
++
++	vartab_free();
++
++	return failed;
++}
++
+ int main(void)
+ {
+ 	static snmp_info_t test_snmp_info[] = {
+@@ -153,6 +219,8 @@ int main(void)
+ 		su_setvar("ups.delay.shutdown", "90"), STAT_SET_HANDLED);
+ 	failed += check_set_calls("APC shutdown delay", 1);
+ 
++	failed += test_zeroinvalid();
++
+ 	dstate_free();
+ 	snmp_info = NULL;
+ 
+-- 
+2.56.1
+
