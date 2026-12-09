@@ -10,7 +10,7 @@ HOMEPAGE="https://github.com/composer/composer"
 SRC_URI="https://www.inode64.com/dist/${P}-vendor.tar.xz"
 
 EGIT_REPO_URI="https://github.com/${PN}/${PN}"
-EGIT_COMMIT="e4a580d4d41edb0eb5a470f441c9780ba49df75f"
+EGIT_COMMIT="d55fa03e49a8196d671e0a2ad8358b642ae85f2e"
 EGIT_BRANCH="main"
 
 LICENSE="MIT"
@@ -29,9 +29,8 @@ BDEPEND="${RDEPEND}"
 
 src_unpack() {
 	git-r3_src_unpack
-	if has ${P}-vendor.tar.xz ${A}; then
-		unpack ${P}-vendor.tar.xz
-	fi
+	# ${A} holds only the vendor tarball, and is empty while livecheck builds it.
+	default
 }
 
 src_compile() {
