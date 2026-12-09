@@ -7,6 +7,7 @@ LLVM_COMPAT=( {18..23} )
 LLVM_OPTIONAL=1
 CARGO_OPTIONAL=1
 PYTHON_COMPAT=( python3_{12..15} )
+MESON_MIN_VER="1.4.0"
 
 inherit flag-o-matic linux-info llvm-r2 meson-multilib python-any-r1 toolchain-funcs
 
@@ -142,6 +143,7 @@ DEPEND="${RDEPEND}
 	sysprof? ( >=dev-util/sysprof-capture-49.0[${MULTILIB_USEDEP}] )
 	video_cards_d3d12? ( >=dev-util/directx-headers-1.619.1[${MULTILIB_USEDEP}] )
 	valgrind? ( dev-debug/valgrind )
+	video_cards_virgl? ( vulkan? ( ~media-libs/venus-protocol-1.1.3 ) )
 	wayland? ( >=dev-libs/wayland-protocols-1.49 )
 	X? (
 		x11-libs/libXrandr[${MULTILIB_USEDEP}]
