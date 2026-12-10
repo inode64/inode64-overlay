@@ -35,7 +35,7 @@ RESTRICT="
 	!test? ( test )
 "
 BDEPEND="
-	>=dev-lang/go-1.26
+	>=dev-lang/go-1.27
 	test? ( app-backup/restic )
 "
 RDEPEND="
