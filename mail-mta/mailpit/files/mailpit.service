@@ -1,0 +1,27 @@
+[Unit]
+Description=Mailpit email testing server
+Documentation=https://mailpit.axllent.org/docs/
+After=network.target
+
+[Service]
+Type=simple
+User=mailpit
+Group=mailpit
+# A default that /etc/mailpit/mailpit.conf can override. The other
+# instances run from mailpit@.service.
+Environment=MP_DATABASE=/var/lib/mailpit/mailpit.db
+EnvironmentFile=/etc/mailpit/mailpit.conf
+ExecStart=/usr/bin/mailpit
+Restart=on-failure
+# Lets an instance take the SMTP port 25.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mailpit
+
+[Install]
+WantedBy=multi-user.target

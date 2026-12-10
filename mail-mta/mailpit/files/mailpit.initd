@@ -1,0 +1,46 @@
+#!/sbin/openrc-run
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+# One instance per link to this script: /etc/init.d/mailpit.<name> reads
+# /etc/mailpit/<name>.conf and stores its messages in
+# /var/lib/mailpit/<name>.db. The script itself is the instance "mailpit".
+instance="${RC_SVCNAME#mailpit.}"
+
+# /etc/conf.d/mailpit.<name> can point an instance at another file.
+: "${MAILPIT_CONF:=/etc/mailpit/${instance}.conf}"
+
+description="Email and SMTP testing tool, instance ${instance}"
+command="/usr/bin/mailpit"
+command_user="mailpit:mailpit"
+supervisor="supervise-daemon"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/mailpit/${instance}.log"
+error_log="${output_log}"
+# Lets an instance take the SMTP port 25.
+capabilities="^cap_net_bind_service"
+
+depend() {
+	need net
+}
+
+start_pre() {
+	if [ ! -r "${MAILPIT_CONF}" ]; then
+		eerror "${MAILPIT_CONF} is missing: copy /etc/mailpit/mailpit.conf"
+		eerror "and give the instance ports of its own"
+		return 1
+	fi
+
+	# Defaults that the file can override, as Environment= before
+	# EnvironmentFile= in the systemd units. supervise-daemon hands the
+	# exported variables to mailpit.
+	export MP_DATABASE="/var/lib/mailpit/${instance}.db"
+	if [ "${instance}" != mailpit ]; then
+		export MP_LABEL="${instance}"
+	fi
+	set -a
+	. "${MAILPIT_CONF}"
+	set +a
+
+	checkpath -d -m 0750 -o "${command_user}" /var/log/mailpit
+}

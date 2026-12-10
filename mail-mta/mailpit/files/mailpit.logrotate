@@ -1,0 +1,8 @@
+# Logs of the OpenRC instances. supervise-daemon keeps them open.
+/var/log/mailpit/*.log {
+	missingok
+	notifempty
+	compress
+	delaycompress
+	copytruncate
+}
