@@ -23,7 +23,7 @@ RDEPEND="
 	sys-apps/portage
 	virtual/mta
 "
-BDEPEND=">=dev-lang/go-1.27.4"
+BDEPEND=">=dev-lang/go-1.27.5"
 
 src_unpack() {
 	if [[ ${PV} == *9999 ]] ; then
