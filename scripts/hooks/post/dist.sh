@@ -28,6 +28,7 @@ if [ "$cp" == "app-backup/backrest" ] || \
     [ "$cp" == "dev-util/locust" ] || \
     [ "$cp" == "dev-util/openchamber" ] || \
     [ "$cp" == "dev-util/rulesync" ] || \
+    [ "$cp" == "mail-mta/mailpit" ] || \
     [ "$cp" == "sys-process/pm2" ] || \
     [ "$cp" == "www-apps/guacamole-client" ] ; then
 	upload "${ebuild}-${new_version}-node_modules.tar.xz"
@@ -59,6 +60,7 @@ if [ "$cp" == "app-backup/autorestic" ] || \
     [ "$cp" == "app-metrics/mysqld_exporter" ] || \
     [ "$cp" == "app-metrics/varnish_exporter" ] || \
     [ "$cp" == "dev-php/composer" ] || \
+    [ "$cp" == "mail-mta/mailpit" ] || \
     [ "$cp" == "media-video/go2rtc" ] || \
     [ "$cp" == "sys-process/runitor" ] || \
     [ "$cp" == "net-vpn/nebula-mesh" ] || \
