@@ -43,8 +43,6 @@ RDEPEND="
 	!app-backup/backrest-bin
 "
 
-PATCHES=( "${FILESDIR}/${PN}-drop-sqlite-embed.patch" )
-
 src_prepare() {
 	# The webui build is the only part that still wanted the network:
 	# paraglide-js imports the plugins listed in project.inlang/settings.json
