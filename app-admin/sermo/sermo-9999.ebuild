@@ -15,7 +15,7 @@ LICENSE+=" BSD BSD-2 ISC LGPL-3 MIT MPL-2.0 public-domain"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
 IUSE="test"
-BDEPEND+=" >=dev-lang/go-1.27.3"
+BDEPEND+=" >=dev-lang/go-1.27.5"
 
 RESTRICT="!test? ( test )"
 
