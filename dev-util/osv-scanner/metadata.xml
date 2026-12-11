@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<longdescription lang="en">
+		OSV-Scanner finds the known vulnerabilities of a project's dependencies, from its lockfiles,
+		SBOMs or container images, in the OSV.dev database.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">google/osv-scanner</remote-id>
+		<doc>https://google.github.io/osv-scanner/</doc>
+		<bugs-to>https://github.com/google/osv-scanner/issues</bugs-to>
+	</upstream>
+</pkgmetadata>
