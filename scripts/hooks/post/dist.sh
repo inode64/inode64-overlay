@@ -34,20 +34,29 @@ if [ "$cp" == "app-backup/backrest" ] || \
 	upload "${ebuild}-${new_version}-node_modules.tar.xz"
 fi
 
-# With "archive_mode": "lockfile" the archive is ${PN}-<digest>-node_modules.tar.xz
-# and versions with the same dependencies share it. rsync skips one that is
-# already published.
-if [ "$cp" == "dev-util/orca-ide" ]; then
+# With "archive_mode": "lockfile" the archive is ${PN}-<digest><suffix>, such as
+# ${PN}-<digest>-vendor.tar.xz, and versions with the same dependencies share
+# it. rsync skips one that is already published.
+upload_lockfile() {
+	local suffix=$1 archive
 	# ${PN} is matched literally, as the ebuild writes it.
 	# shellcheck disable=SC2016
-	archive=$(sed -n 's|.*/${PN}\(-[0-9a-f]\{16\}-node_modules\.tar\.xz\).*|'"${ebuild}"'\1|p' \
+	archive=$(sed -n 's|.*/${PN}\(-[0-9a-f]\{16\}'"${suffix//./\\.}"'\).*|'"${ebuild}"'\1|p' \
 		"${search_dir}/${cp}/${ebuild}-${new_version}.ebuild")
 	if [ -n "$archive" ]; then
 		upload "$archive"
 	else
-		echo "No lockfile-named node_modules archive in ${cp}-${new_version}" >&2
+		echo "No lockfile-named ${suffix} archive in ${cp}-${new_version}" >&2
 		status=1
 	fi
+}
+
+if [ "$cp" == "dev-util/orca-ide" ]; then
+	upload_lockfile -node_modules.tar.xz
+fi
+
+if [ "$cp" == "dev-util/osv-scanner" ]; then
+	upload_lockfile -vendor.tar.xz
 fi
 
 if [ "$cp" == "app-backup/autorestic" ] || \
