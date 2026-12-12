@@ -14,7 +14,7 @@ SRC_URI="https://registry.npmjs.org/@openchamber/web/-/web-${PV}.tgz -> ${P}.tgz
 	https://www.inode64.com/dist/${P}-node_modules.tar.xz"
 S="${WORKDIR}/package"
 
-LICENSE="0BSD Apache-2.0 BSD BSD-2 ISC MIT MPL-2.0"
+LICENSE="0BSD Apache-2.0 BSD BSD-2 GPL-3+ ISC MIT MPL-2.0"
 SLOT="0"
 KEYWORDS="~amd64"
 
@@ -28,10 +28,11 @@ RDEPEND="
 BDEPEND="dev-util/patchelf"
 
 # Upstream ships these binaries prebuilt: ripgrep for the content search,
-# 7-Zip and the speech to text addon with its libraries.
+# 7-Zip and the speech addons with their libraries.
 QA_PREBUILT="
 	usr/lib*/node_modules/@openchamber/web/node_modules/@vscode/ripgrep-linux-x64/bin/rg
 	usr/lib*/node_modules/@openchamber/web/node_modules/7zip-bin/linux/x64/7za
+	usr/lib*/node_modules/@openchamber/web/node_modules/piper-phonemize-linux-x64/*
 	usr/lib*/node_modules/@openchamber/web/node_modules/sherpa-onnx-linux-x64/*
 "
 
@@ -68,12 +69,17 @@ src_prepare() {
 
 	rm -rf node_modules/bun-pty || die
 
-	# The prebuilt speech to text addon carries the RUNPATH of the upstream
-	# CI builder, "$ORIGIN:/home/runner/...:", whose trailing empty entry
-	# means the current directory and trips the scanelf security check. The
-	# sibling libraries it needs sit next to it, so $ORIGIN alone is enough.
-	patchelf --set-rpath '$ORIGIN' \
-		node_modules/sherpa-onnx-linux-x64/sherpa-onnx.node || die
+	# The prebuilt speech addons carry the RUNPATHs of the upstream CI
+	# builders. The one of piper-phonemize, "$ORIGIN:/home/runner/...:",
+	# ends in an empty entry, which means the current directory and trips
+	# the scanelf security check; the one of sherpa-onnx points at a build
+	# directory. The libraries each addon needs sit next to it, so $ORIGIN
+	# alone is enough.
+	local addon
+	for addon in piper-phonemize-linux-x64/piper-phonemize.node \
+		sherpa-onnx-linux-x64/sherpa-onnx.node; do
+		patchelf --set-rpath '$ORIGIN' node_modules/${addon} || die
+	done
 
 	nodejs-mod_src_prepare
 }
