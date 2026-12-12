@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<longdescription>
+		Loki-RS is a rewrite in Rust of the Loki IOC scanner. It scans files
+		and process memory with YARA rules (through YARA-X) and matches
+		hashes, file names and C2 indicators, writing plain text, JSONL and
+		HTML reports. loki-util downloads the YARA-Forge rules.
+	</longdescription>
+	<upstream>
+		<bugs-to>https://github.com/Neo23x0/Loki-RS/issues</bugs-to>
+		<changelog>https://github.com/Neo23x0/Loki-RS/releases</changelog>
+		<remote-id type="github">Neo23x0/Loki-RS</remote-id>
+	</upstream>
+</pkgmetadata>

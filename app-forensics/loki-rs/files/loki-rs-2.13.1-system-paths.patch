@@ -1,0 +1,45 @@
+Read the signatures from /var/lib/loki-rs and the exclusions from
+/etc/loki-rs instead of ./signatures and ./config, which upstream resolves
+against the current directory of a self-contained release folder.
+
+Not upstreamed: Gentoo layout.
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -179,7 +179,7 @@
+ 
+ const VERSION: &str = env!("CARGO_PKG_VERSION");
+ 
+-const SIGNATURE_SOURCE: &str = "./signatures";
++const SIGNATURE_SOURCE: &str = "/var/lib/loki-rs/signatures";
+ const MODULES: &'static [&'static str] = &["FileScan", "ProcessCheck"];
+ 
+ #[derive(Debug)]
+@@ -1389,7 +1389,7 @@
+     }
+ 
+     // Load exclusion patterns from config file
+-    let exclusion_patterns = load_exclusion_patterns("./config/excludes.cfg", &logger);
++    let exclusion_patterns = load_exclusion_patterns("/etc/loki-rs/excludes.cfg", &logger);
+     let exclusion_count = exclusion_patterns.len();
+ 
+     // Get program directory to exclude it from scanning
+@@ -1511,7 +1511,7 @@
+     }
+     if scan_config.exclusion_count > 0 {
+         logger.info(&format!(
+-            "Custom exclusions: {} patterns loaded from ./config/excludes.cfg",
++            "Custom exclusions: {} patterns loaded from /etc/loki-rs/excludes.cfg",
+             scan_config.exclusion_count
+         ));
+     }
+--- a/src/loki_util/main.rs
++++ b/src/loki_util/main.rs
+@@ -13,7 +13,7 @@
+ const YARA_FORGE_URL: &str =
+     "https://github.com/YARAHQ/yara-forge/releases/latest/download/yara-forge-rules-core.zip";
+ const LOKI_RELEASES_URL: &str = "https://api.github.com/repos/Neo23x0/Loki-RS/releases";
+-const SIGNATURES_DIR: &str = "./signatures";
++const SIGNATURES_DIR: &str = "/var/lib/loki-rs/signatures";
+ const TEMP_DIR: &str = "./tmp";
+ 
+ // Enable ANSI escape code support on Windows

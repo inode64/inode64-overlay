@@ -1,0 +1,30 @@
+Refuse the self-upgrade: it would replace the files of the package with the
+upstream release binaries, outside the package manager. Signature updates
+(loki-util update) keep working.
+
+Not upstreamed: Gentoo packaging.
+--- a/src/loki_util/main.rs
++++ b/src/loki_util/main.rs
+@@ -710,19 +710,9 @@
+ }
+ 
+ fn upgrade_loki() -> Result<(), Box<dyn std::error::Error>> {
+-    log_info("Upgrading Loki-RS via GitHub Releases...");
+-
+-    // Attempt binary upgrade
+-    if let Err(e) = upgrade_loki_binary() {
+-        log_error(&format!("Automatic binary upgrade failed: {}", e));
+-        log_error("Please update Loki-RS manually.");
+-        return Err(e);
+-    }
+-
+-    // Update signatures
+-    update_signatures()?;
+-
+-    Ok(())
++    Err("Loki-RS is installed by the system package manager: upgrade it from there, \
++         and run 'loki-util update' for the signatures"
++        .into())
+ }
+ 
+ fn handle_html_command(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
