@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<longdescription lang="en">
+		zizmor audits GitHub Actions workflows, composite actions and Dependabot
+		configuration for security problems such as template injection, excessive
+		permissions, credential persistence and unpinned or impostor actions.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">zizmorcore/zizmor</remote-id>
+		<doc>https://docs.zizmor.sh/</doc>
+		<bugs-to>https://github.com/zizmorcore/zizmor/issues</bugs-to>
+	</upstream>
+</pkgmetadata>
