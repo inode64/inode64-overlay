@@ -83,6 +83,7 @@ fi
 
 if [ "$cp" == "app-forensics/loki-rs" ] || \
     [ "$cp" == "dev-python/jiter" ] || \
+    [ "$cp" == "dev-util/zizmor" ] || \
     [ "$cp" == "sys-apps/pnpm" ] ; then
 	upload "${ebuild}-${new_version}-crates.tar.xz"
 fi
