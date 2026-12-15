@@ -123,6 +123,13 @@ src_prepare() {
 	orca_guard ${orcad}/prebuilds/pinned-node-downloads.mjs \
 		ensurePinnedNodeExecutable 'return process.env.ORCA_SYSTEM_NODE'
 	orca_guard ${orcad}/prebuilds/build-orcad-node.mjs placeRuntime 'return null'
+	# orca-terminal-host is not built (see orca_compile_gui). No target ships it, so that
+	# neither the prebuild of orcad, which would build it with cargo, nor its version hash nor
+	# the installs on SSH hosts expect it: orcad runs node-pty on the system Node without it.
+	local artifacts=src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
+	sed -i '/^export const orcadTargetShipsTerminalHost = /s/=>$/=> false \&\&/' ${artifacts} || die
+	grep -q '^export const orcadTargetShipsTerminalHost = .*=> false &&$' ${artifacts} ||
+		die "No orcadTargetShipsTerminalHost in ${artifacts}"
 	# The watcher binary is the one of node_modules, not a download from the npm registry.
 	orca_guard ${orcad}/server-bundle/orcad-watcher-package.mjs materializeWatcherPackage \
 		'return require.resolve(`@parcel/watcher-${target}/watcher.node`)'
@@ -271,7 +278,7 @@ orca_compile_gui() {
 	# orca-sidecar, the Rust file watcher, and orca-terminal-host, the Rust PTY
 	# daemon, need crates that are not fetched: their directories stay empty,
 	# as upstream leaves them without cargo, and the app uses its Node watcher
-	# and daemon (the Rust daemon is opt-in on Linux).
+	# and daemon, as they do whenever the Rust binaries are missing.
 	mkdir -p native/{orca-sidecar,orca-terminal-host}/.build/linux-x64 || die
 	if use wayland; then
 		mkdir -p native/wayland-clipboard/.build/x64 || die

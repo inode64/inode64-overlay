@@ -18,7 +18,7 @@ config.beforePack = () => {}
 config.beforeBuild = () => false
 
 // afterPack requires orca-terminal-host, the Rust PTY daemon, whose crates are not fetched.
-// The app runs its Node daemon without it (the Rust one is opt-in on Linux), so a placeholder
+// The app runs its Node daemon when the Rust one is missing, so a placeholder
 // stands in while afterPack runs and does not ship.
 const { afterPack } = config
 config.afterPack = async (context) => {
