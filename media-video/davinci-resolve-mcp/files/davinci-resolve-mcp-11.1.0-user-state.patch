@@ -5,15 +5,16 @@ in place of the read-only logs/ directory of the installation.
 
 --- a/src/analysis_dashboard.py
 +++ b/src/analysis_dashboard.py
-@@ -45,6 +45,7 @@
-     resume_batch_job,
-     run_batch_job_slice,
+@@ -56,7 +56,7 @@ from src.utils.media_analysis_jobs import (
  )
-+from src.utils.private_state import private_state_dir
+ from src.utils.output_paths import write_json_atomically
  from src.utils.platform import setup_environment
- from src.utils.resolve_connection import connect_resolve
+-from src.utils.private_state import token_fingerprint
++from src.utils.private_state import private_state_dir, token_fingerprint
+ from src.utils.proc import safe_run
+ from src.utils.resolve_connection import configured_remote_host, connect_resolve, remote_not_answering
  from src.utils.resolve_probe import has_method
-@@ -15180,7 +15181,7 @@
+@@ -15821,7 +15821,7 @@ def _write_restart_marker(repo_root: str, update_result: Dict[str, Any]) -> None
      can't restart it ourselves. The marker is a hint the host can poll via
      `/api/restart_needed` or by reading the file directly.
      """
@@ -22,7 +23,7 @@ in place of the read-only logs/ directory of the installation.
      try:
          os.makedirs(log_dir, exist_ok=True)
          marker = {
-@@ -15203,7 +15204,7 @@
+@@ -15843,7 +15843,7 @@ def _now_iso_safe() -> str:
  
  
  def _read_restart_marker(repo_root: str) -> Dict[str, Any]:
@@ -31,7 +32,7 @@ in place of the read-only logs/ directory of the installation.
      if not os.path.isfile(path):
          return {"needed": False}
      try:
-@@ -15218,7 +15219,7 @@
+@@ -15858,7 +15858,7 @@ def _read_restart_marker(repo_root: str) -> Dict[str, Any]:
  
  
  def _clear_restart_marker(repo_root: str) -> Dict[str, Any]:
@@ -42,7 +43,7 @@ in place of the read-only logs/ directory of the installation.
      except OSError:
 --- a/src/granular/common.py
 +++ b/src/granular/common.py
-@@ -17,6 +17,8 @@
+@@ -19,6 +19,8 @@ for path in (SRC_DIR, PROJECT_DIR):
      if path not in sys.path:
          sys.path.insert(0, path)
  
@@ -51,7 +52,7 @@ in place of the read-only logs/ directory of the installation.
  from mcp.server.fastmcp import FastMCP
  from mcp.types import ToolAnnotations
  from src.utils.mcp_error_flag import ErrorFlaggingFastMCP
-@@ -945,7 +947,7 @@
+@@ -1082,7 +1084,7 @@ def _media_analysis_preferences():
      if override:
          path = os.path.realpath(os.path.abspath(os.path.expanduser(override)))
      else:
@@ -62,16 +63,16 @@ in place of the read-only logs/ directory of the installation.
              payload = json.load(handle)
 --- a/src/server.py
 +++ b/src/server.py
-@@ -45,6 +45,8 @@
+@@ -48,6 +48,8 @@ for p in [current_dir, project_dir]:
      if p not in sys.path:
          sys.path.insert(0, p)
  
 +from src.utils.private_state import private_state_dir
 +
  from src.utils.resolve211_encryption import encrypt_dctl
- from src.utils.resolve211_multicam import create_multicam, resolve_constant, GRADES
- from src.utils.resolve211_blanking import validate_blanking
-@@ -226,7 +228,7 @@
+ from src.utils.slate_analysis import analyze as _run_slate_analysis
+ from src.utils import resolve_ai_jobs as _resolve_ai_jobs
+@@ -285,7 +287,7 @@ if RESOLVE_MODULES_PATH not in sys.path:
  
  # ─── Logging ──────────────────────────────────────────────────────────────────
  
@@ -80,7 +81,7 @@ in place of the read-only logs/ directory of the installation.
  os.makedirs(log_dir, exist_ok=True)
  
  #: Where this process logs. Unset: `logs/server.log` under the repository, as
-@@ -12225,7 +12227,7 @@
+@@ -13869,7 +13871,7 @@ def _media_analysis_preferences_path() -> str:
      override = os.environ.get(_MEDIA_ANALYSIS_PREFS_ENV)
      if override:
          return os.path.realpath(os.path.abspath(os.path.expanduser(override)))
@@ -89,7 +90,7 @@ in place of the read-only logs/ directory of the installation.
  
  
  class ConfigParseError(Exception):
-@@ -12274,7 +12276,7 @@
+@@ -13920,7 +13922,7 @@ def _server_preferences_path() -> str:
      override = os.environ.get(_SERVER_PREFS_ENV)
      if override:
          return os.path.realpath(os.path.abspath(os.path.expanduser(override)))
@@ -98,7 +99,7 @@ in place of the read-only logs/ directory of the installation.
  
  
  def _read_server_preferences() -> Dict[str, Any]:
-@@ -18276,7 +18278,7 @@
+@@ -20373,7 +20375,7 @@ def _setup_log_path_shown(configured: Any, default_name: str) -> str:
      the hooks ignore a configured path that fails it (GHSA-3rvw-8897-xq63)."""
      if configured and not log_paths.log_path_problem(str(configured)):
          return log_paths.normalize(str(configured))
@@ -109,7 +110,7 @@ in place of the read-only logs/ directory of the installation.
  def _setup_destructive_defaults() -> Dict[str, Any]:
 --- a/src/utils/delivery_targets.py
 +++ b/src/utils/delivery_targets.py
-@@ -143,6 +143,8 @@
+@@ -144,6 +144,8 @@ silently vanishes on install. User overrides live in `logs/delivery-targets.json
  
  from __future__ import annotations
  
@@ -118,7 +119,7 @@ in place of the read-only logs/ directory of the installation.
  import json
  import logging
  import os
-@@ -1088,7 +1090,7 @@
+@@ -1114,7 +1116,7 @@ def user_targets_path(project_dir: os.PathLike[str] | str, env: Optional[Mapping
      override = values.get(ENV_USER_TARGETS)
      if override:
          return Path(override).expanduser()
@@ -129,7 +130,7 @@ in place of the read-only logs/ directory of the installation.
  def _as_candidates(raw: Any) -> Tuple[str, ...]:
 --- a/src/utils/execution_trace.py
 +++ b/src/utils/execution_trace.py
-@@ -22,6 +22,8 @@
+@@ -22,6 +22,8 @@ Adapted from the design contributed in PR #183.
  
  from __future__ import annotations
  
@@ -138,7 +139,7 @@ in place of the read-only logs/ directory of the installation.
  import collections
  import json
  import logging
-@@ -501,7 +503,7 @@
+@@ -487,7 +489,7 @@ def execution_report_dir() -> str:
      override = os.environ.get("RESOLVE_MCP_TRACE_REPORT_DIR")
      if override:
          return os.path.realpath(os.path.abspath(os.path.expanduser(override)))
@@ -147,7 +148,7 @@ in place of the read-only logs/ directory of the installation.
  
  
  def _default_report_path(trace: Dict[str, Any], report_format: str) -> str:
-@@ -726,7 +728,7 @@
+@@ -719,7 +721,7 @@ def trace_log_path() -> str:
      override = os.environ.get("RESOLVE_MCP_TRACE_FILE")
      if override:
          return os.path.realpath(os.path.abspath(os.path.expanduser(override)))
@@ -158,7 +159,7 @@ in place of the read-only logs/ directory of the installation.
  def persistence_status() -> Dict[str, Any]:
 --- a/src/utils/log_paths.py
 +++ b/src/utils/log_paths.py
-@@ -22,12 +22,14 @@
+@@ -26,12 +26,14 @@ import tempfile
  from pathlib import Path
  from typing import List, Optional
  
@@ -176,7 +177,7 @@ in place of the read-only logs/ directory of the installation.
  def allowed_log_roots() -> List[str]:
 --- a/src/utils/operation_log.py
 +++ b/src/utils/operation_log.py
-@@ -53,7 +53,7 @@
+@@ -53,7 +53,7 @@ def operation_log_path() -> str:
      operator = os.environ.get("RESOLVE_MCP_OPERATION_LOG_FILE")
      if operator:
          return log_paths.normalize(operator)
@@ -187,7 +188,7 @@ in place of the read-only logs/ directory of the installation.
          # Writable through setup and possibly set before the confinement
 --- a/src/utils/private_state.py
 +++ b/src/utils/private_state.py
-@@ -18,7 +18,10 @@
+@@ -32,7 +32,10 @@ def token_fingerprint(token: Optional[str]) -> Optional[str]:
  
  def private_state_dir() -> str:
      override = os.environ.get("DAVINCI_RESOLVE_MCP_STATE_DIR")
@@ -201,16 +202,15 @@ in place of the read-only logs/ directory of the installation.
          if sys.platform != "win32":
 --- a/src/utils/update_check.py
 +++ b/src/utils/update_check.py
-@@ -2,6 +2,8 @@
+@@ -16,6 +16,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple
  
- from __future__ import annotations
- 
+ from src.utils import operator_settings
+ from src.utils.output_paths import write_text_atomically
 +from src.utils.private_state import private_state_dir
-+
- import json
- import os
- import re
-@@ -123,7 +125,7 @@
+ 
+ DEFAULT_REPO = "samuelgursky/davinci-resolve-mcp"
+ DEFAULT_INTERVAL_HOURS = 24.0
+@@ -163,7 +164,7 @@ def update_state_path(
      override = values.get(ENV_STATE_PATH)
      if override:
          return Path(override).expanduser()
