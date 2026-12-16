@@ -9,6 +9,9 @@ old_sha=${6:-}
 hash_date=${7:-}
 
 ebuild="$(echo "$cp"|cut -d/ -f2)"
+# livecheck names an archive of the version mode after ${P}, so a revision
+# (2.14.4-r1) keeps the archive name of its version.
+new_pv=${new_version%-r[0-9]*}
 distdir="$(portageq envvar DISTDIR 2>/dev/null)"
 
 . /etc/portage/inode64.conf
@@ -31,7 +34,7 @@ if [ "$cp" == "app-backup/backrest" ] || \
     [ "$cp" == "mail-mta/mailpit" ] || \
     [ "$cp" == "sys-process/pm2" ] || \
     [ "$cp" == "www-apps/guacamole-client" ] ; then
-	upload "${ebuild}-${new_version}-node_modules.tar.xz"
+	upload "${ebuild}-${new_pv}-node_modules.tar.xz"
 fi
 
 # With "archive_mode": "lockfile" the archive is ${PN}-<digest><suffix>, such as
@@ -74,18 +77,18 @@ if [ "$cp" == "app-backup/autorestic" ] || \
     [ "$cp" == "sys-process/runitor" ] || \
     [ "$cp" == "net-vpn/nebula-mesh" ] || \
     [ "$cp" == "net-vpn/nebula" ] ; then
-	upload "${ebuild}-${new_version}-vendor.tar.xz"
+	upload "${ebuild}-${new_pv}-vendor.tar.xz"
 fi
 
 if [ "$cp" == "www-apps/guacamole-client" ]; then
-	upload "${ebuild}-${new_version}-mvn.tar.xz"
+	upload "${ebuild}-${new_pv}-mvn.tar.xz"
 fi
 
 if [ "$cp" == "app-forensics/loki-rs" ] || \
     [ "$cp" == "dev-python/jiter" ] || \
     [ "$cp" == "dev-util/zizmor" ] || \
     [ "$cp" == "sys-apps/pnpm" ] ; then
-	upload "${ebuild}-${new_version}-crates.tar.xz"
+	upload "${ebuild}-${new_pv}-crates.tar.xz"
 fi
 
 exit "$status"
