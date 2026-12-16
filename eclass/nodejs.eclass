@@ -557,6 +557,50 @@ nodejs_unpack() {
     popd >/dev/null || die
 }
 
+# @FUNCTION: nodejs_pnpm_prune
+# @INTERNAL
+# @DESCRIPTION:
+# Remove the development dependencies from a node_modules made by pnpm.
+# pnpm prune resolves the metadata of every package in the lockfile, the
+# optional ones for other platforms included, and fails offline with an
+# unpacked node_modules. pnpm list reads node_modules alone, so the entries of
+# node_modules/.pnpm that it does not list as production dependencies are
+# removed instead, and then the links and .bin scripts that pointed to them.
+nodejs_pnpm_prune() {
+    debug-print-function "${FUNCNAME[0]}"
+
+    local list path entry shim target
+    local -A production=()
+
+    list=$(enpm list --prod --parseable --depth Infinity) || die "pnpm list failed"
+    while IFS= read -r path; do
+        [[ ${path} == */node_modules/.pnpm/* ]] || continue
+        entry=${path#*/node_modules/.pnpm/}
+        production[${entry%%/*}]=1
+    done <<< "${list}"
+
+    for path in node_modules/.pnpm/*/; do
+        entry=${path%/}
+        entry=${entry##*/}
+        [[ ${entry} == node_modules || -n ${production[${entry}]+set} ]] && continue
+        rm -r "${path}" || die "Failed to remove ${entry}"
+    done
+
+    find node_modules -xtype l -delete || die "Failed to remove the links to removed packages"
+
+    # pnpm writes the .bin entries as shell scripts, not links: the script
+    # that runs node on a file of a removed package goes too. pnpm 11 writes
+    # "$basedir/<file>" and pnpm 12 "$basedir_abs"/'<file>'; a script in any
+    # other form is kept.
+    while IFS= read -r -d '' shim; do
+        target=$(sed -n -E "s#^ *exec node +\"\\\$basedir(_abs\")?/'?([^\"']+).*#\\2#p" \
+            "${shim}" | tail -n 1)
+        if [[ -n ${target} && ! -e ${shim%/*}/${target} ]]; then
+            rm "${shim}" || die "Failed to remove ${shim}"
+        fi
+    done < <(find node_modules -path '*/.bin/*' -type f -print0)
+}
+
 # @FUNCTION: enpm_clean
 # @DESCRIPTION:
 # Delete all unnecessary files
@@ -572,7 +616,7 @@ enpm_clean() {
             enpm prune --omit=dev || die "npm prune failed"
             ;;
         pnpm)
-            enpm prune --prod || die "pnpm prune failed"
+            nodejs_pnpm_prune
             ;;
         yarn)
             enpm install --production || die "yarn install production failed"
