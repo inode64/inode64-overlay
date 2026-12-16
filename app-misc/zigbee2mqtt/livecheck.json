@@ -1,4 +1,6 @@
 {
+  "archive_mode": "lockfile",
   "nodejs": true,
+  "nodejs_package_manager": "pnpm",
   "sha_source": "https://github.com/Koenkk/zigbee2mqtt"
 }

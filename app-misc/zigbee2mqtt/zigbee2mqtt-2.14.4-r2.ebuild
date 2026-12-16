@@ -3,6 +3,7 @@
 
 EAPI=8
 
+NODEJS_MANAGER="pnpm"
 inherit nodejs nodejs-mod systemd tmpfiles
 
 DESCRIPTION="It bridges events and allows you to control your Zigbee devices via MQTT"
@@ -14,11 +15,15 @@ if [[ ${PV} == *9999* ]]; then
 	EGIT_BRANCH="dev"
 	inherit git-r3
 else
+	# The node_modules that upstream's pnpm lockfile resolves, named after
+	# the lockfile: livecheck reuses it while the dependencies do not change.
 	SRC_URI="https://github.com/Koenkk/${PN}/archive/${PV}.tar.gz -> ${P}.tar.gz
-		https://www.inode64.com/dist/${P}-node_modules.tar.xz"
+		https://www.inode64.com/dist/${PN}-86c896cf2c1988b9-node_modules.tar.xz"
 fi
 
-LICENSE="0BSD Apache-2.0 BSD-2 CC-BY-4.0 GPL-3 ISC MIT PYTHON"
+LICENSE="GPL-3"
+# Dependent licenses
+LICENSE+=" 0BSD BSD GPL-3+ ISC MIT PSF-2 Unlicense"
 SLOT="0"
 KEYWORDS="~amd64"
 
@@ -27,6 +32,10 @@ RDEPEND="
 	app-misc/mosquitto
 	net-libs/nodejs:=
 "
+
+src_unpack() {
+	nodejs_unpack
+}
 
 pkg_pretend() {
 	if [[ -e "${EROOT}/etc/env.d/90${PN}" ]] && \
@@ -40,7 +49,9 @@ pkg_pretend() {
 }
 
 src_install() {
-	echo "${COMMIT}" > dist/.hash
+	# Without a newline, as upstream writes it: the log and the frontend print
+	# the hash inside parentheses.
+	printf '%s' "${COMMIT}" > dist/.hash || die
 
 	# Upstream only ships the example now, which also sets the MQTT server, the
 	# frontend and the configuration version that a bare "advanced:" would lack.
