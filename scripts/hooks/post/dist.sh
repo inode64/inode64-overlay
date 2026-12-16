@@ -26,7 +26,6 @@ upload() {
 if [ "$cp" == "app-backup/backrest" ] || \
     [ "$cp" == "app-metrics/alloy" ] || \
     [ "$cp" == "app-misc/node-red" ] || \
-    [ "$cp" == "app-misc/zigbee2mqtt" ] || \
     [ "$cp" == "dev-lang/typescript" ] || \
     [ "$cp" == "dev-util/locust" ] || \
     [ "$cp" == "dev-util/openchamber" ] || \
@@ -54,7 +53,8 @@ upload_lockfile() {
 	fi
 }
 
-if [ "$cp" == "dev-util/orca-ide" ]; then
+if [ "$cp" == "app-misc/zigbee2mqtt" ] || \
+    [ "$cp" == "dev-util/orca-ide" ] ; then
 	upload_lockfile -node_modules.tar.xz
 fi
 
