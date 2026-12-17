@@ -19,7 +19,7 @@ HOMEPAGE="
 # their lockfiles: livecheck reuses it while the dependencies do not change.
 SRC_URI="
 	https://github.com/stablyai/orca/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
-	https://www.inode64.com/dist/${PN}-6504c7e26d7ba976-node_modules.tar.xz
+	https://www.inode64.com/dist/${PN}-85f4ebbdb560c4c2-node_modules.tar.xz
 "
 S="${WORKDIR}/orca-${PV}"
 
