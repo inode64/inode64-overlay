@@ -18,7 +18,7 @@ EGIT_REPO_URI="https://github.com/shivammathur/php-src-backports"
 # Alternative
 #EGIT_REPO_URI="https://github.com/remicollet/php-src-security"
 EGIT_BRANCH="PHP-7.4-security-backports"
-EGIT_COMMIT="6961226b4bbd84e1531043beb03c505c5d6cdcde"
+EGIT_COMMIT="1e0b81dbb2665cb57ae1da78d7c194e32f5fb11e"
 
 LICENSE="PHP-3.01
 	BSD
