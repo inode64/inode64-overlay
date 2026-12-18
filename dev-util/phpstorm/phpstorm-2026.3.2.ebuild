@@ -4,7 +4,7 @@
 EAPI=8
 inherit desktop wrapper xdg
 
-MY_PV="263.8311.189"
+MY_PV="263.9005.83"
 MY_PN="PhpStorm"
 
 DESCRIPTION="A complete toolset for web, mobile and enterprise development"
