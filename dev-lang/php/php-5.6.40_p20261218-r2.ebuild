@@ -13,7 +13,7 @@ HOMEPAGE="https://www.php.net/"
 SRC_URI="https://www.inode64.com/dist/${PHP_PATCH}"
 EGIT_REPO_URI="https://github.com/shivammathur/php-src-backports"
 EGIT_BRANCH="PHP-5.6-security-backports-openssl11"
-EGIT_COMMIT="dcba9c4526bc0a8fd92e47eb722d7d8f1f455d19"
+EGIT_COMMIT="04fbf9492ad4e7f443392f7a69622af95e3f1188"
 
 LICENSE="PHP-3.01
 	BSD
