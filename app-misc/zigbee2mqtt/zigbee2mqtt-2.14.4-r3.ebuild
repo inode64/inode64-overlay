@@ -37,6 +37,13 @@ src_unpack() {
 	nodejs_unpack
 }
 
+src_prepare() {
+	pushd node_modules/zigbee-herdsman >/dev/null || die
+	eapply "${FILESDIR}/zigbee-herdsman-11.3.0-backup.patch"
+	popd >/dev/null || die
+	default
+}
+
 pkg_pretend() {
 	if [[ -e "${EROOT}/etc/env.d/90${PN}" ]] && \
 	    ! grep -q "CONFIG_PROTECT=\"/var/lib/${PN}\"" "${EROOT}/etc/env.d/90${PN}" 2>/dev/null; then
@@ -82,7 +89,42 @@ src_install() {
 	done
 }
 
+pkg_preinst() {
+	# npm installed real directories where pnpm needs links. Remember only
+	# the links blocked by those directories, including scoped packages.
+	local modules=/usr/$(get_libdir)/node_modules/${PN}/node_modules
+	local link name dir target
+	for link in "${ED}${modules}"/{*,@*/*}; do
+		[[ -L ${link} ]] || continue
+		name=${link#"${ED}${modules}/"}
+		dir=${EROOT}${modules}/${name}
+		[[ -d ${dir} && ! -L ${dir} ]] || continue
+		# A broken -r2 upgrade already left these directories empty.
+		rmdir --ignore-fail-on-non-empty "${dir}" || die
+		[[ -d ${dir} ]] || continue
+		target=$(readlink "${link}") || die
+		printf '%s\t%s\n' "${name}" "${target}" >> "${T}/blocked-links" || die
+	done
+}
+
 pkg_postinst() {
+	# Portage saves the new links as .backup.NNNN before unmerging npm's
+	# files. Replace only empty directories with the exact packaged links.
+	if [[ -f ${T}/blocked-links ]]; then
+		local modules=${EROOT}/usr/$(get_libdir)/node_modules/${PN}/node_modules
+		local name target backup
+		while IFS=$'\t' read -r name target; do
+			[[ -L ${modules}/${name} ]] && continue
+			for backup in "${modules}/${name}".backup.[0-9][0-9][0-9][0-9]; do
+				[[ -L ${backup} && $(readlink "${backup}") == "${target}" ]] || continue
+				[[ ! -e ${modules}/${name} ]] || rmdir "${modules}/${name}" || die
+				mv -T "${backup}" "${modules}/${name}" || die
+				break
+			done
+			[[ -L ${modules}/${name} ]] || die "Failed to migrate ${name} from npm to pnpm"
+		done < "${T}/blocked-links"
+	fi
+
 	tmpfiles_process zigbee2mqtt.conf
 	elog "For Home Assistant integration, install app-misc/homeassistant from the homeassistant overlay."
 }

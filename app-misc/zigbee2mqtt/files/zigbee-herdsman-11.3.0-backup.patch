@@ -1,0 +1,24 @@
+A running controller can outlive its versioned pnpm directory during an
+upgrade. Read its own version when loading the module so that saving the
+coordinator backup on shutdown no longer needs the old package.json.
+
+--- a/dist/utils/backup.js
++++ b/dist/utils/backup.js
+@@ -34,8 +34,7 @@
+ })();
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.fromLegacyBackup = exports.fromUnifiedBackup = exports.toUnifiedBackup = void 0;
+-const fs = __importStar(require("node:fs"));
+-const path = __importStar(require("node:path"));
++const packageInfo = require("../../package.json");
+ const ZStackStructs = __importStar(require("../adapter/z-stack/structs"));
+ const ZStackUtils = __importStar(require("../adapter/z-stack/utils"));
+ /**
+@@ -45,7 +44,6 @@
+  * @param backup Backup to create unified backup format from.
+  */
+ const toUnifiedBackup = (backup) => {
+-    const packageInfo = JSON.parse(fs.readFileSync(path.join(__dirname, "../../", "package.json")).toString());
+     return {
+         metadata: {
+             format: "zigpy/open-coordinator-backup",
