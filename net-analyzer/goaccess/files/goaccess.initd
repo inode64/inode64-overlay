@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+name="GoAccess"
+description="Real-time web log analyzer"
+config="${CONFIG:-/etc/goaccess/goaccess.conf}"
+command="/usr/bin/goaccess"
+command_args="--real-time-html -p ${config} ${OPTS}"
+command_background="yes"
+# goaccess --user-name drops to the user's primary group before opening the
+# logs; start-stop-daemon also keeps the groups that let it read them
+command_user="goaccess:goaccess"
+pidfile="/run/${RC_SVCNAME}.pid"
+required_files="${config}"
+
+depend() {
+	need net
+}

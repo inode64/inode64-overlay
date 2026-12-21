@@ -1,0 +1,9 @@
+# Config file for /etc/init.d/goaccess
+
+# GoAccess configuration. Set log-file there to the web server logs, which
+# the goaccess user must be able to read.
+#CONFIG="/etc/goaccess/goaccess.conf"
+
+# Extra options, see goaccess(1). The daemon has no terminal: fatal errors
+# only reach the --debug-file (-l).
+OPTS="-o /var/lib/goaccess/goaccess.html -l /var/log/goaccess/goaccess.log"

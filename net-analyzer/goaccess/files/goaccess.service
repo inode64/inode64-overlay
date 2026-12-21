@@ -1,0 +1,13 @@
+[Unit]
+Description=Real-time web log analyzer
+Documentation=man:goaccess(1)
+After=network.target
+
+[Service]
+User=goaccess
+Group=goaccess
+ExecStart=/usr/bin/goaccess --real-time-html -p /etc/goaccess/goaccess.conf -o /var/lib/goaccess/goaccess.html
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

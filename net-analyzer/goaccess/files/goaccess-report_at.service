@@ -1,0 +1,9 @@
+[Unit]
+Description=GoAccess report for %i
+Documentation=man:goaccess(1)
+
+[Service]
+Type=oneshot
+User=goaccess
+Group=goaccess
+ExecStart=/usr/bin/goaccess --config-file=/etc/goaccess/%i.conf

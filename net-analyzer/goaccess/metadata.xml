@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<longdescription lang="en">
+		GoAccess is an open source real-time web log analyzer and interactive
+		viewer that runs in a terminal or in the browser. It parses Apache,
+		nginx, CloudFront, Caddy and other log formats, and writes terminal,
+		HTML (static or live over WebSocket), JSON and CSV reports.
+	</longdescription>
+	<use>
+		<flag name="geoipv2">Use GeoIP2 databases through <pkg>dev-libs/libmaxminddb</pkg> instead of the legacy <pkg>dev-libs/geoip</pkg></flag>
+		<flag name="getline">Use GNU getline() to parse full line requests</flag>
+		<flag name="ssl">Serve the real-time HTML report over TLS (wss://) with <pkg>dev-libs/openssl</pkg></flag>
+		<flag name="zlib">Read gzip-compressed logs directly</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">allinurl/goaccess</remote-id>
+		<bugs-to>https://github.com/allinurl/goaccess/issues</bugs-to>
+		<changelog>https://github.com/allinurl/goaccess/blob/master/ChangeLog</changelog>
+	</upstream>
+</pkgmetadata>
