@@ -13,7 +13,7 @@ HOMEPAGE="
 # The vendor archive is named after a digest of vendor/: livecheck reuses it
 # while the dependencies do not change.
 SRC_URI="https://github.com/google/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz
-	https://www.inode64.com/dist/${PN}-943e8074769025e6-vendor.tar.xz"
+	https://www.inode64.com/dist/${PN}-3e2a8081c66d76f6-vendor.tar.xz"
 
 LICENSE="Apache-2.0"
 # Dependent licenses
