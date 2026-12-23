@@ -125,7 +125,7 @@ src_install() {
 	set_obsidian_src_dir
 	pushd "${S_OBSIDIAN}" >/dev/null || die "location change for main install failed"
 
-	doexe obsidian obsidian-cli chrome-sandbox libEGL.so libffmpeg.so libGLESv2.so libvk_swiftshader.so libvulkan.so.1
+	doexe obsidian obsidian-cli chrome-sandbox libffmpeg.so libvk_swiftshader.so libvulkan.so.1
 	doins chrome_100_percent.pak chrome_200_percent.pak icudtl.dat resources.pak snapshot_blob.bin \
 		v8_context_snapshot.bin vk_swiftshader_icd.json
 	insopts -m0755
