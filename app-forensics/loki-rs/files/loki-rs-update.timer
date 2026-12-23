@@ -1,0 +1,9 @@
+[Unit]
+Description=Update LOKI-RS signatures daily
+
+[Timer]
+OnCalendar=*-*-* 06:45:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

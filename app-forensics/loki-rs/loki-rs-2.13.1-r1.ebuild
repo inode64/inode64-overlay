@@ -5,7 +5,7 @@ EAPI=8
 
 RUST_MIN_VER="1.91.0"
 
-inherit cargo
+inherit cargo systemd
 
 DESCRIPTION="Multi-threaded YARA and IOC scanner, the Rust rewrite of Loki"
 HOMEPAGE="https://github.com/Neo23x0/Loki-RS"
@@ -26,7 +26,10 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 DEPEND="app-arch/zstd:="
-RDEPEND="${DEPEND}"
+RDEPEND="
+	${DEPEND}
+	sys-apps/util-linux
+"
 BDEPEND="virtual/pkgconfig"
 
 PATCHES=(
@@ -52,6 +55,9 @@ src_install() {
 	dosym -r /usr/libexec/${PN}/loki /usr/bin/loki-rs
 	dosym -r /usr/libexec/${PN}/loki-util /usr/bin/loki-util
 
+	dobin "${FILESDIR}"/${PN}-update
+	systemd_dounit "${FILESDIR}"/${PN}-update.{service,timer}
+
 	insinto /etc/${PN}
 	doins "${FILESDIR}"/excludes.cfg
 	keepdir /var/lib/${PN}/signatures
@@ -60,9 +66,8 @@ src_install() {
 }
 
 pkg_postinst() {
-	if [[ -z ${REPLACING_VERSIONS} ]]; then
-		elog "loki-rs scans with the rules in ${EROOT}/var/lib/${PN}/signatures."
-		elog "Download the YARA-Forge Core set as root with 'loki-util update',"
-		elog "and repeat it often: the rules go stale quickly."
+	if [[ ! -d ${EROOT}/var/lib/${PN}/signatures/yara ]]; then
+		elog "Run 'loki-rs-update' as root to download the YARA-Forge Core rules."
+		elog "For daily updates on systemd, enable 'loki-rs-update.timer'."
 	fi
 }

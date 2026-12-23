@@ -1,0 +1,17 @@
+#!/bin/sh
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+set -eu
+
+# Serialize manual and scheduled updates while loki-util replaces the rule set.
+umask 077
+exec 9>/var/lib/loki-rs/.update.lock
+if ! /usr/bin/flock -n 9; then
+	echo "Cannot lock the LOKI-RS signature directory for update" >&2
+	exit 1
+fi
+
+# Scanners running as ordinary users must be able to read the new rules.
+umask 022
+exec /usr/bin/loki-util update
