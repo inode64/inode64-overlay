@@ -35,10 +35,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Signed-off-by: Fco Javier Felix <ffelix@inode64.com>
 ---
  docs/nutdrv_qx-subdrivers.txt   |   2 +
- drivers/nutdrv_qx.c             | 122 ++++++++++++++++++++++--
+ drivers/nutdrv_qx.c             | 120 +++++++++++++++++++++++++++---
  drivers/nutdrv_qx.h             |   6 +-
- tests/nutdrv_qx_cypress_utest.c | 159 +++++++++++++++++++++++++++++++-
- 4 files changed, 277 insertions(+), 12 deletions(-)
+ tests/nutdrv_qx_cypress_utest.c | 159 +++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 276 insertions(+), 11 deletions(-)
 
 diff --git a/docs/nutdrv_qx-subdrivers.txt b/docs/nutdrv_qx-subdrivers.txt
 index b59397908..2fea23730 100644
@@ -54,19 +54,10 @@ index b59397908..2fea23730 100644
  --
  
 diff --git a/drivers/nutdrv_qx.c b/drivers/nutdrv_qx.c
-index 3a4041683..fc8065892 100644
+index 8c315f07c..28c50e76a 100644
 --- a/drivers/nutdrv_qx.c
 +++ b/drivers/nutdrv_qx.c
-@@ -58,7 +58,7 @@
- #	define DRIVER_NAME	"Generic Q* Serial driver"
- #endif	/* QX_USB */
- 
--#define DRIVER_VERSION	"0.58"
-+#define DRIVER_VERSION	"0.59"
- 
- #ifdef QX_SERIAL
- #	include "serial.h"
-@@ -172,10 +172,19 @@ static struct {
+@@ -174,10 +174,19 @@ static struct {
  } previous_item = { "", "" };	/* Hold the values of the item processed just before the actual one */
  
  
@@ -86,7 +77,7 @@ index 3a4041683..fc8065892 100644
  static bool_t	qx_ups_walk(walkmode_t mode);
  static void	ups_status_set(void);
  static void	ups_alarm_set(void);
-@@ -4833,11 +4842,69 @@ static void	qx_set_var(item_t *item)
+@@ -5013,11 +5022,69 @@ static void	qx_set_var(item_t *item)
  	}
  }
  
@@ -157,7 +148,7 @@ index 3a4041683..fc8065892 100644
  
  	/* Clear batt.{chrg,runt}.act for guesstimation */
  	if (mode == QX_WALKMODE_FULL_UPDATE) {
-@@ -4907,11 +4974,19 @@ static bool_t	qx_ups_walk(walkmode_t mode)
+@@ -5087,11 +5154,19 @@ static bool_t	qx_ups_walk(walkmode_t mode)
  		case QX_WALKMODE_FULL_UPDATE:
  
  			/* These don't need polling after initinfo() */
@@ -178,7 +169,7 @@ index 3a4041683..fc8065892 100644
  			&&  (data_has_changed == FALSE)
  			) {
  				continue;
-@@ -4969,24 +5044,41 @@ static bool_t	qx_ups_walk(walkmode_t mode)
+@@ -5149,24 +5224,41 @@ static bool_t	qx_ups_walk(walkmode_t mode)
  
  		}
  
@@ -224,7 +215,7 @@ index 3a4041683..fc8065892 100644
  
  			/* Don't know what happened, try again later... */
  			continue;
-@@ -5004,21 +5096,31 @@ static bool_t	qx_ups_walk(walkmode_t mode)
+@@ -5184,21 +5276,31 @@ static bool_t	qx_ups_walk(walkmode_t mode)
  		/* Uh-oh! Some error! */
  		if (retcode == -1) {
  
@@ -505,6 +496,3 @@ index d3b73ba30..bb53b64b2 100644
  	{ NULL,	NULL,	0,	0 }
  };
  
--- 
-2.56.1
-
