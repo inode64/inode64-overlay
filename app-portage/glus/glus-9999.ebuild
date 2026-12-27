@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit go-module
+inherit go-module shell-completion
 
 DESCRIPTION="Gentoo Linux Utility Suite: the maintenance run and Portage tools"
 HOMEPAGE="https://github.com/inode64/glus"
@@ -53,6 +53,7 @@ src_install() {
 	dosbin bin/glus
 	# Called glus.sh, the name that schedules and hooks know the maintenance run by, glus runs "glus update".
 	dosym glus /usr/sbin/glus.sh
+	newbashcomp internal/completioncmd/glus.bash glus
 
 	# glus update merges the updates of /etc/portage on its own: a glus.yml installed there would replace the
 	# settings of the host at its next run. The defaults go here, for a host to copy.
