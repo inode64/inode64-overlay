@@ -40,6 +40,8 @@ PATCHES=(
 	# and Copy as Markdown with :selection-markdown, both from the
 	# x11-libs/vte patch; the options hide themselves on a stock VTE
 	"${WORKDIR}"/patches
+	# The wheel over that setting in Preferences changed and saved it
+	"${FILESDIR}"/${PN}-3.60.0-selection-trim-scroll.patch
 )
 
 src_prepare() {
