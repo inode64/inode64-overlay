@@ -1,0 +1,62 @@
+Offer fingerprint authentication on the initial GDM login again
+
+GNOME 51 only sets up the fingerprint reader for reauthentication (screen
+unlock). Drop that restriction and guard the paths which upstream only
+exercised with a user already selected:
+
+ * do not soft-reset without a user name: it hid the user list and asked for
+   a raw "Username" when fprintd became ready during a cold boot;
+ * do not start gdm-fingerprint until the primary mechanism is selected: the
+   restart failed with "Device was already claimed".
+
+Upstream considers the restriction intentional, because a fingerprint login
+does not unlock the keyring, and closed the merge request unmerged. The issue
+was reopened afterwards.
+
+Author of the guards: hluengas, in a comment on issue 9478.
+
+Bug: https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/9478
+Bug: https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/9516
+Bug: https://gitlab.gnome.org/GNOME/gnome-shell/-/merge_requests/4483
+Bug: https://bugzilla.redhat.com/show_bug.cgi?id=2549082
+
+--- a/js/gdm/authServicesLegacy.js
++++ b/js/gdm/authServicesLegacy.js
+@@ -95,7 +95,7 @@
+     }
+ 
+     _handleSelectMechanism() {
+-        if (this._selectedMechanism)
++        if (this._selectedMechanism && this._userName)
+             this.emit('reset', {softReset: true});
+     }
+ 
+@@ -373,7 +373,7 @@
+         return serviceName === this._selectedMechanism?.serviceName ||
+             (serviceName === FINGERPRINT_SERVICE_NAME &&
+             this._enabledMechanisms.some(m => m.serviceName === serviceName) &&
+-            this._userName);
++            this._selectedMechanism && this._userName);
+     }
+ 
+     _hasAnyCredentialManagerToken() {
+@@ -414,9 +414,6 @@
+     }
+ 
+     _connectFingerprintManager() {
+-        if (!this._reauthOnly)
+-            return;
+-
+         this._fingerprintManager = FingerprintManager.getFingerprintManager();
+         this._fingerprintManager.connectObject(
+             'reader-type-changed', () => this._onFingerprintChanged(),
+@@ -436,7 +433,8 @@
+             return;
+ 
+         this._updateEnabledMechanisms();
+-        this.emit('reset', {softReset: true, reuseEntryText: true});
++        if (this._userName)
++            this.emit('reset', {softReset: true, reuseEntryText: true});
+     }
+ 
+     _onCredentialManagerAuthenticated(credentialManager) {
