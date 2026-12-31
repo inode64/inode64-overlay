@@ -12,7 +12,7 @@ inherit linux-mod-r1
 # (wctdm, wcfxo, wct1xxp, wcte11xp) ya vienen restaurados en la serie 3.x, por
 # lo que restore_wctdm.patch no hace falta. Se eliminan los drivers jnet
 # (cwain/qozap/ztgsm, 2010): no compilan en kernels modernos y no hay hardware.
-COMMIT="1fd3d8a98bca5e99926fb700da9ca95489b4d6f8"
+COMMIT="bf43c0d4913864c7714ec7f59cf5a0a6f78e57da"
 MY_P="dahdi-linux-${COMMIT}"
 
 DESCRIPTION="Kernel modules for Digium compatible hardware (formerly known as Zaptel)"
