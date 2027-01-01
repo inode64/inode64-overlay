@@ -41,6 +41,7 @@ LICENSE+="
 	mysql? ( GPL-2-with-MySQL-FLOSS-exception )
 	postgres? ( BSD-2 )
 	radius? ( LGPL-2.1 )
+	sso? ( BSD-2 )
 	totp? ( Sun-BSD-no-nuclear-2005 )
 "
 SLOT="0"
@@ -141,13 +142,25 @@ src_install() {
 	if use radius; then
 		doins extensions/guacamole-auth-radius/target/guacamole-auth-radius-${MY_PV}.jar
 	fi
-	if use sso; then
-		doins extensions/guacamole-auth-sso/target/guacamole-auth-sso-${MY_PV}.jar
-	fi
 	if use totp; then
 		doins extensions/guacamole-auth-totp/target/guacamole-auth-totp-${MY_PV}.jar
 	fi
 	doins extensions/guacamole-history-recording-storage/target/guacamole-history-recording-storage-${MY_PV}.jar
+
+	if use sso; then
+		# Guacamole loads every file in ${GUACAMOLE_HOME}/extensions, and an SSO
+		# extension without its settings aborts the login of all the users.
+		insinto "/usr/share/${PN}/extensions"
+		local mod
+		for mod in guacamole-auth-sso-{cas,openid,saml,ssl}; do
+			newins extensions/guacamole-auth-sso/modules/${mod}/target/${mod}-${MY_PV}.jar ${mod}.jar
+		done
+
+		elog "The SSO extensions are in /usr/share/${PN}/extensions/ and none is enabled."
+		elog "Set the properties of the one you need in ${GUACAMOLE_HOME}/guacamole.properties and link it:"
+		elog "  ln -s ${EPREFIX}/usr/share/${PN}/extensions/guacamole-auth-sso-openid.jar ${EPREFIX}${GUACAMOLE_HOME}/extensions/"
+		elog "-"
+	fi
 
 	if use mysql || use postgres; then
 		insinto "${GUACAMOLE_HOME}/extensions"
