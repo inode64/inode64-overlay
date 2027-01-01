@@ -28,7 +28,7 @@ IUSE="
 	+zeromq vim-syntax
 "
 
-# libpass: crypt left the stdlib in 3.13, salt.utils.pycrypto then hashes through passlib
+# Python 3.13 removed crypt, so salt.utils.pycrypto uses passlib instead.
 RDEPEND="
 	sys-apps/pciutils
 	dev-libs/openssl:0=[-bindist(-)]
@@ -76,7 +76,7 @@ RDEPEND="
 	vim-syntax? ( app-vim/salt-vim )
 	zeromq? ( >=dev-python/pyzmq-25.1.2[${PYTHON_USEDEP}] )
 	$(python_gen_cond_dep '
-		dev-python/libpass[${PYTHON_USEDEP}]
+		dev-python/passlib[${PYTHON_USEDEP}]
 	' python3_{13..14})
 "
 # The tests use the subtests fixture, built into pytest since 9.0.
@@ -93,22 +93,24 @@ BDEPEND="
 		>=dev-python/jsonschema-3.0[${PYTHON_USEDEP}]
 		dev-python/mako[${PYTHON_USEDEP}]
 		>=dev-python/mock-2.0.0[${PYTHON_USEDEP}]
-		>=dev-python/moto-2.0.0[${PYTHON_USEDEP}]
-		dev-python/libpass[${PYTHON_USEDEP}]
+		dev-python/passlib[${PYTHON_USEDEP}]
 		dev-python/bcrypt[${PYTHON_USEDEP}]
 		dev-python/pip[${PYTHON_USEDEP}]
 		dev-python/pygit2[${PYTHON_USEDEP}]
 		dev-python/pyinotify[${PYTHON_USEDEP}]
 		>=dev-python/pytest-9[${PYTHON_USEDEP}]
-		$(python_gen_cond_dep '
-			>=dev-python/pytest-salt-factories-1.0.5[${PYTHON_USEDEP}]
-		' python3_12)
 		dev-python/pytest-custom-exit-code[${PYTHON_USEDEP}]
 		dev-python/pytest-rerunfailures[${PYTHON_USEDEP}]
 		net-dns/bind
 		>=dev-python/virtualenv-20.3.0[${PYTHON_USEDEP}]
 		dev-util/yamllint[${PYTHON_USEDEP}]
-		!x86? ( >=dev-python/boto3-1.21.46[${PYTHON_USEDEP}] )
+		!x86? (
+			>=dev-python/boto3-1.21.46[${PYTHON_USEDEP}]
+			>=dev-python/moto-2.0.0[${PYTHON_USEDEP}]
+			$(python_gen_cond_dep '
+				>=dev-python/pytest-salt-factories-1.0.5[${PYTHON_USEDEP}]
+			' python3_12)
+		)
 	)
 "
 
