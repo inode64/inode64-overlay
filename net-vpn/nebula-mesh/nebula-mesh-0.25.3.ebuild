@@ -42,10 +42,6 @@ BDEPEND=">=dev-lang/go-1.27.4"
 
 DOCS=( README.md CHANGELOG.md )
 
-PATCHES=(
-	"${FILESDIR}"/${P}-relay-advertise-addrs.patch
-)
-
 src_prepare() {
 	default
 
