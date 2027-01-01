@@ -35,10 +35,10 @@ ruby_add_rdepend "
 	>=dev-ruby/actionpack-xml_parser-2.0.1-r5:2
 	dev-ruby/addressable
 	dev-ruby/bcrypt-ruby
-	>=dev-ruby/bundler-4.0.4
 	>=dev-ruby/commonmarker-2.3.0
 	>=dev-ruby/csv-3.3.5:3
 	>=dev-ruby/doorkeeper-5.8.2
+	<dev-ruby/doorkeeper-6
 	>=dev-ruby/doorkeeper-i18n-5.2
 	>=dev-ruby/i18n-1.14.1:1
 	>=dev-ruby/importmap-rails-2.0:2
@@ -96,12 +96,11 @@ all_ruby_prepare() {
 	# Fixing versions in Gemfile
 	sed -i -e "s/~>/>=/g" Gemfile || die
 
-	# Portage updates the gems: a Gemfile.lock would name versions that it has
-	# already removed, and Redmine would not start until someone deleted it.
-	sed -i -e "/^source /a lockfile false" Gemfile || die
-
 	# bug #724464
 	sed -i -e "s/gem 'rails',.*/gem 'rails', '~>8.1.3'/" Gemfile || die
+
+	# Redmine is written for doorkeeper 5, and 6.0 has incompatible changes
+	sed -i -e "s/gem \"doorkeeper\",.*/gem \"doorkeeper\", \"~> 5.8\"/" Gemfile || die
 
 	# Allow the versions available in the tree, their API is the same
 	sed -i \
@@ -119,7 +118,7 @@ all_ruby_prepare() {
 	fi
 	if ! use ldap ; then
 		# remove ldap stuff module if disabled to avoid #413779
-		rm app/models/auth_source_ldap.rb || die
+		use ldap || rm app/models/auth_source_ldap.rb || die
 		sed -i -e "/group :ldap do/,/^end$/d" Gemfile || die
 	fi
 	# Additional dependency for Gemfile (#657156)
@@ -243,7 +242,7 @@ pkg_postinst() {
 }
 
 pkg_config() {
-	# Earlier revisions left one
+	# Remove old lock file
 	rm -f "${EROOT}${REDMINE_DIR}/Gemfile.lock"
 
 	if [[ ! -e "${EROOT}${REDMINE_DIR}/config/database.yml" ]]; then
@@ -284,13 +283,10 @@ pkg_config() {
 		einfo "Upgrading database."
 		einfo
 
-		# Migration from Redmine 2.x. A new secret closes all the sessions, so
-		# keep the one that this version already reads.
-		if ! grep -q secret_key_base config/initializers/secret_token.rb ; then
-			einfo "Generating secret token."
-			rm config/initializers/secret_token.rb || die
-			RAILS_ENV="${RAILS_ENV}" ${RUBY} -S rake generate_secret_token || die
-		fi
+		einfo "Generating secret token."
+		# Migration from Redmine 2.x
+		rm config/initializers/secret_token.rb || die
+		RAILS_ENV="${RAILS_ENV}" ${RUBY} -S rake generate_secret_token || die
 
 		einfo "Migrating database."
 		RAILS_ENV="${RAILS_ENV}" ${RUBY} -S rake db:migrate || die
@@ -321,9 +317,6 @@ pkg_config() {
 	# Stimulus controllers and importmap pins are served from public/assets
 	einfo "Precompiling assets."
 	RAILS_ENV="${RAILS_ENV}" ${RUBY} -S rake assets:precompile || die
-
-	# Passenger starts the application again with the new code and gems
-	touch tmp/restart.txt || die
 
 	# the rake tasks above run as root
 	redmine_fix_perms
