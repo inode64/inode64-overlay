@@ -37,7 +37,7 @@ KEYWORDS="~amd64"
 RDEPEND="
 	~dev-python/opentelemetry-semantic-conventions-${OTEL_PV}[${PYTHON_USEDEP}]
 	>=dev-python/packaging-18.0[${PYTHON_USEDEP}]
-	<dev-python/wrapt-3[${PYTHON_USEDEP}]
+	dev-python/wrapt[${PYTHON_USEDEP}]
 "
 BDEPEND="
 	test? (
