@@ -1,3 +1,4 @@
 {
-  "crates": true
+  "crates": true,
+  "restrict_version": "major"
 }
