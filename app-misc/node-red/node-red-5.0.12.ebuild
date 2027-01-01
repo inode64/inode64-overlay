@@ -11,6 +11,8 @@ SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/${PV}.tar.gz  -> ${P}.
 		https://www.inode64.com/dist/${P}-node_modules.tar.xz"
 
 LICENSE="Apache-2.0"
+# Dependent licenses. OFL-1.1 is the Font Awesome font of the editor.
+LICENSE+=" 0BSD Artistic-2 BSD BSD-2 BlueOak-1.0.0 CC-BY-3.0 CC0-1.0 ISC MIT OFL-1.1 PSF-2"
 SLOT="0"
 KEYWORDS="~amd64"
 
