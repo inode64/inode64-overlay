@@ -70,7 +70,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/${PN}-4.3.1-cmake-lua-version.patch"
-	"${FILESDIR}/${PN}-4.2-unbundle-lua.patch"
+	"${FILESDIR}/${PN}-4.3.3-unbundle-lua.patch"
 	"${FILESDIR}/${PN}-3.12-unbundle-snowball.patch"
 )
 
@@ -91,6 +91,11 @@ src_prepare() {
 		-e '/^After=/a Wants=network-online.target' \
 		rspamd.service \
 		|| die
+
+	# Upstream forgot to raise it in the 4.3.5 release, so the build would call
+	# itself "4.3.5-dev". The same sed as in ::gentoo.
+	sed -i -e "/^set(RSPAMD_RELEASE_BASE /s/\"[0-9.]*\"/\"${PV}\"/" \
+		CMakeLists.txt || die
 }
 
 src_configure() {
