@@ -90,10 +90,22 @@ src_install() {
 }
 
 pkg_preinst() {
-	# npm installed real directories where pnpm needs links. Remember only
-	# the links blocked by those directories, including scoped packages.
 	local modules=/usr/$(get_libdir)/node_modules/${PN}/node_modules
 	local link name dir target
+
+	# pnpm links each versioned package to its dependencies. When only the
+	# package changes version, its old links point to directories that stay:
+	# Portage then looks for other owners and warns that they may need
+	# protection. They are private to this package, so drop them beforehand.
+	if [[ -d ${EROOT}${modules} ]]; then
+		while IFS= read -r -d '' name; do
+			[[ -e ${ED}${modules}/${name} || -L ${ED}${modules}/${name} ]] && continue
+			rm "${EROOT}${modules}/${name}" || die
+		done < <(find "${EROOT}${modules}" -type l -printf '%P\0')
+	fi
+
+	# npm installed real directories where pnpm needs links. Remember only
+	# the links blocked by those directories, including scoped packages.
 	for link in "${ED}${modules}"/{*,@*/*}; do
 		[[ -L ${link} ]] || continue
 		name=${link#"${ED}${modules}/"}
