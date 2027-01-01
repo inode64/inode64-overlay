@@ -9,11 +9,17 @@ inherit python-single-r1
 
 DESCRIPTION="Trim and tune the .config of a Linux kernel and report what Kconfig refused"
 HOMEPAGE="https://github.com/inode64/kernel-config"
-SRC_URI="https://github.com/inode64/kernel-config/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+
+if [[ ${PV} == *9999 ]] ; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/inode64/kernel-config.git"
+else
+	SRC_URI="https://github.com/inode64/kernel-config/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
 
 LICENSE="AGPL-3"
 SLOT="0"
-KEYWORDS="~amd64"
 IUSE="test"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 RESTRICT="!test? ( test )"
