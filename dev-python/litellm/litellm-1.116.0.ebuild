@@ -610,7 +610,7 @@ IUSE="caching cli mcp"
 # The Rust extension (litellm.rust_bridge._native) is built by maturin from
 # the litellm-rust/ cargo workspace; CRATES mirrors its Cargo.lock.
 
-# httpx[http2] -> h2. openai is pinned <4 by upstream.
+# httpx[http2] -> h2.
 RDEPEND="
 	$(python_gen_cond_dep '
 		>=dev-python/aiohttp-3.14.2[${PYTHON_USEDEP}]
@@ -625,11 +625,9 @@ RDEPEND="
 		>=dev-python/jinja2-3.1.6[${PYTHON_USEDEP}]
 		>=dev-python/jsonschema-4.0.0[${PYTHON_USEDEP}]
 		>=dev-python/openai-2.20.0[${PYTHON_USEDEP}]
-		<dev-python/openai-4[${PYTHON_USEDEP}]
 		>=dev-python/packaging-24.0[${PYTHON_USEDEP}]
 		>=dev-python/pydantic-2.12.0[${PYTHON_USEDEP}]
 		>=dev-python/pydantic-settings-2.14.1[${PYTHON_USEDEP}]
-		>=dev-python/python-dotenv-1.0.0[${PYTHON_USEDEP}]
 		>=dev-python/pyyaml-6.0.3[${PYTHON_USEDEP}]
 		>=dev-python/tiktoken-0.12.0[${PYTHON_USEDEP}]
 		caching? ( >=dev-python/diskcache-5.6.3[${PYTHON_USEDEP}] )
@@ -642,7 +640,6 @@ RDEPEND="
 		)
 		mcp? (
 			>=dev-python/mcp-2.3.0[${PYTHON_USEDEP}]
-			<dev-python/mcp-3[${PYTHON_USEDEP}]
 		)
 	')
 	>=sci-ml/huggingface_hub-0.34.0[${PYTHON_SINGLE_USEDEP}]
