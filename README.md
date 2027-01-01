@@ -14,8 +14,8 @@ Gentoo Portage ebuilds for server administration, backups, networking and develo
 | [net-analyzer/netbrida](net-analyzer/netbrida/) | Manage and watch the devices of a LAN with [netbrida](https://github.com/inode64/netbrida). |
 | [sys-kernel/kernel-config](sys-kernel/kernel-config/) | Trim and tune a kernel configuration with [kernel-config](https://github.com/inode64/kernel-config). |
 
-The packages are in testing (`~amd64`), so accept that keyword for the ones you install. virtkeep has only a live
-ebuild (`9999`), which builds from upstream Git and needs `**`.
+The packages are in testing (`~amd64`), so accept that keyword for the ones you install. Each one also has a live
+ebuild (`9999`), which builds the `main` branch from Git and needs `**`.
 
 ## Add the overlay
 
