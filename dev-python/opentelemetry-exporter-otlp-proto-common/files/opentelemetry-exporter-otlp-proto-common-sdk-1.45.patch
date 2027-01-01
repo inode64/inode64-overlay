@@ -1,0 +1,23 @@
+The release 1.46 of opentelemetry-sdk renamed opentelemetry.sdk._logs to opentelemetry.sdk.logs,
+and its SeverityNumber became an IntEnum. Fall back to the old name, as opentelemetry.instrumentation.log_utils
+does, and encode the value of the enum as 1.45 did, which works with both.
+
+--- a/src/opentelemetry/exporter/otlp/proto/common/_internal/log_encoder/__init__.py
++++ b/src/opentelemetry/exporter/otlp/proto/common/_internal/log_encoder/__init__.py
+@@ -20,5 +20,8 @@
+     ScopeLogs,
+ )
+-from opentelemetry.sdk.logs import ReadableLogRecord
++try:
++    from opentelemetry.sdk.logs import ReadableLogRecord
++except ImportError:
++    from opentelemetry.sdk._logs import ReadableLogRecord
+ 
+ 
+@@ -48,5 +51,5 @@
+         attributes=_encode_attributes(readable_log_record.log_record.attributes),
+         dropped_attributes_count=readable_log_record.dropped_attributes,
+-        severity_number=readable_log_record.log_record.severity_number,
++        severity_number=getattr(readable_log_record.log_record.severity_number, "value", None),
+         event_name=readable_log_record.log_record.event_name,
+     )

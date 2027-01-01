@@ -27,9 +27,10 @@ KEYWORDS="~amd64"
 
 # The encoders import opentelemetry.sdk, which upstream leaves to the
 # exporters that use this package.
+# 1.45 is the oldest release that was tested.
 RDEPEND="
 	>=dev-python/opentelemetry-proto-${PV}[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-sdk-$(ver_cut 1-2)[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-sdk-1.45[${PYTHON_USEDEP}]
 "
 # opentelemetry-test-utils imports private modules of the SDK it is released with.
 BDEPEND="
@@ -39,6 +40,10 @@ BDEPEND="
 		dev-python/requests[${PYTHON_USEDEP}]
 	)
 "
+
+PATCHES=(
+	"${FILESDIR}"/${PN}-sdk-1.45.patch
+)
 
 EPYTEST_PLUGINS=()
 distutils_enable_tests pytest
