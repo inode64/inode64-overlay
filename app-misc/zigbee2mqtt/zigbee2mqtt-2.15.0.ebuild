@@ -8,7 +8,7 @@ inherit nodejs nodejs-mod systemd tmpfiles
 
 DESCRIPTION="It bridges events and allows you to control your Zigbee devices via MQTT"
 HOMEPAGE="https://www.zigbee2mqtt.io/"
-COMMIT="11eb3b11ecf942e1668ffefa250dc039734e30c6"
+COMMIT="1a55ed7330644bdafe129b6b0740fd8133720aef"
 
 if [[ ${PV} == *9999* ]]; then
 	EGIT_REPO_URI="https://github.com/Koenkk/zigbee2mqtt"
@@ -18,7 +18,7 @@ else
 	# The node_modules that upstream's pnpm lockfile resolves, named after
 	# the lockfile: livecheck reuses it while the dependencies do not change.
 	SRC_URI="https://github.com/Koenkk/${PN}/archive/${PV}.tar.gz -> ${P}.tar.gz
-		https://www.inode64.com/dist/${PN}-86c896cf2c1988b9-node_modules.tar.xz"
+		https://www.inode64.com/dist/${PN}-63bab45c0c496951-node_modules.tar.xz"
 fi
 
 LICENSE="GPL-3"
