@@ -38,7 +38,7 @@ DEPEND="
 		acct-user/nebula-mgmt
 	)
 "
-BDEPEND=">=dev-lang/go-1.27.4"
+BDEPEND=">=dev-lang/go-1.27.5"
 
 DOCS=( README.md CHANGELOG.md )
 
