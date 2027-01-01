@@ -1,0 +1,69 @@
+Use the json module of Python instead of orjson.
+
+Gentoo masked dev-python/orjson for a remote code execution that upstream
+leaves unfixed, and removes it on 2027-01-09 (https://bugs.gentoo.org/988247).
+
+orjson writes compact UTF-8, so ask json for the same. Invalid UTF-8 is a
+UnicodeDecodeError in json.loads, not a JSONDecodeError: catch their common
+ValueError. json does not serialize the datetime, UUID and dataclass values
+that orjson accepts.
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -26,7 +26,6 @@
+ 
+ dependencies = [
+     "niquests>=3.17.0",
+-    "orjson>=3.10.18",
+ ]
+ 
+ [project.urls]
+--- a/src/niquests_mock/matchers.py
++++ b/src/niquests_mock/matchers.py
+@@ -1,11 +1,11 @@
+ import re
+ from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass, field
++from json import loads
+ from re import Pattern
+ from typing import Any, cast, overload
+ from urllib.parse import parse_qs, urljoin, urlsplit
+ 
+-import orjson
+ from niquests.models import PreparedRequest
+ 
+ from niquests_mock.models import UNSET, UnsetType
+@@ -237,8 +237,8 @@
+     if actual is None:
+         return False
+     try:
+-        payload = orjson.loads(actual)
+-    except orjson.JSONDecodeError:
++        payload = loads(actual)
++    except ValueError:  # JSONDecodeError, or UnicodeDecodeError in a binary body
+         return False
+     if callable(expected):
+         return bool(cast("Any", expected)(payload))
+--- a/src/niquests_mock/responses.py
++++ b/src/niquests_mock/responses.py
+@@ -4,9 +4,9 @@
+ from http import HTTPStatus
+ from http.cookies import SimpleCookie
+ from io import BytesIO
++from json import dumps
+ from typing import Any, cast
+ 
+-import orjson
+ from niquests.cookies import RequestsCookieJar, cookiejar_from_dict, extract_cookies_to_jar
+ from niquests.models import AsyncResponse, PreparedRequest, Response
+ from niquests.packages import urllib3
+@@ -23,7 +23,8 @@
+     json: Any | UnsetType,
+ ) -> tuple[bytes | None, str | None]:
+     if json is not UNSET:
+-        return orjson.dumps(json), "application/json"
++        body = dumps(json, ensure_ascii=False, separators=(",", ":"))
++        return body.encode("utf-8"), "application/json"
+     if text is not None:
+         return text.encode("utf-8"), "text/plain; charset=utf-8"
+     if isinstance(content, str):

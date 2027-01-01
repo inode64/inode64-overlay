@@ -22,8 +22,9 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	>=dev-python/niquests-3.17.0[${PYTHON_USEDEP}]
-	>=dev-python/orjson-3.10.18[${PYTHON_USEDEP}]
 "
+
+PATCHES=( "${FILESDIR}/${P}-stdlib-json.patch" )
 
 # The tests use the package's own pytest plugin, also from pytester runs.
 EPYTEST_PLUGIN_LOAD_VIA_ENV=1
