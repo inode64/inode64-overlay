@@ -6,29 +6,21 @@ EAPI=8
 DISTUTILS_USE_PEP517=hatchling
 PYTHON_COMPAT=( python3_{12..14} )
 
-inherit distutils-r1 optfeature
+inherit distutils-r1 optfeature pypi
 
-# Versioned like contrib, but released from the opentelemetry-python tag.
-OTEL_PV=1.45.2
-MY_P="opentelemetry-python-${OTEL_PV}"
 DESCRIPTION="HTTP transport abstraction for the OpenTelemetry exporters"
 HOMEPAGE="
 	https://opentelemetry.io/
 	https://pypi.org/project/opentelemetry-exporter-http-transport/
 	https://github.com/open-telemetry/opentelemetry-python/
 "
-SRC_URI="
-	https://github.com/open-telemetry/opentelemetry-python/archive/refs/tags/v${OTEL_PV}.tar.gz
-		-> ${MY_P}.gh.tar.gz
-"
-S="${WORKDIR}/${MY_P}/exporter/${PN}"
 
 LICENSE="Apache-2.0"
 SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	~dev-python/opentelemetry-api-${OTEL_PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-api-1.15[${PYTHON_USEDEP}]
 "
 BDEPEND="
 	test? (
