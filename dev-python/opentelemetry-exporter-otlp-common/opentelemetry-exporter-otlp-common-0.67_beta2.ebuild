@@ -8,8 +8,6 @@ PYTHON_COMPAT=( python3_{12..14} )
 
 inherit distutils-r1 pypi
 
-# 0.N is released together with opentelemetry-sdk 1.(N-21).
-OTEL_PV="1.$(( $(ver_cut 2) - 21 ))"
 DESCRIPTION="OpenTelemetry OTLP export utilities"
 HOMEPAGE="
 	https://opentelemetry.io/
@@ -21,9 +19,10 @@ LICENSE="Apache-2.0"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# Upstream pins the same release of each package. 1.45 is the oldest one that was tested.
 RDEPEND="
 	>=dev-python/opentelemetry-exporter-http-transport-${PV}[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-sdk-${OTEL_PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-sdk-1.45[${PYTHON_USEDEP}]
 "
 
 EPYTEST_PLUGINS=()
