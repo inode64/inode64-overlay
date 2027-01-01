@@ -37,8 +37,9 @@ KEYWORDS="~amd64"
 # Upstream declares no dependencies, but the package imports the semantic
 # conventions; opentelemetry.util.http.httplib also needs
 # opentelemetry-instrumentation, which every user of that module pulls in.
+# 1.45 is the oldest release that was tested.
 RDEPEND="
-	>=dev-python/opentelemetry-semantic-conventions-$(ver_cut 1-2 ${OTEL_PV})[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-semantic-conventions-1.45[${PYTHON_USEDEP}]
 "
 # opentelemetry-test-utils imports private modules of the SDK it is released with.
 BDEPEND="
