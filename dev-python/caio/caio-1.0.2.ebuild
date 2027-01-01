@@ -17,9 +17,9 @@ CRATES="
 	proc-macro2@1.0.107
 	pyo3-build-config@0.30.1
 	pyo3-ffi@0.30.1
+	pyo3-macros-backend@0.30.1
 	pyo3-macros@0.30.1
 	pyo3@0.30.1
-	pyo3-macros-backend@0.30.1
 	quote@1.0.47
 	rustversion@1.0.23
 	syn@3.0.10
