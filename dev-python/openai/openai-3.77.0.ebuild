@@ -19,15 +19,10 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	<dev-python/anyio-5[${PYTHON_USEDEP}]
 	>=dev-python/httpx2-2.12.0[${PYTHON_USEDEP}]
-	<dev-python/httpx2-3[${PYTHON_USEDEP}]
 	>=dev-python/jiter-0.16.0[${PYTHON_USEDEP}]
-	<dev-python/jiter-1[${PYTHON_USEDEP}]
 	>=dev-python/pydantic-2.4[${PYTHON_USEDEP}]
-	<dev-python/pydantic-3[${PYTHON_USEDEP}]
 	dev-python/sniffio[${PYTHON_USEDEP}]
-	<dev-python/typing-extensions-5[${PYTHON_USEDEP}]
 "
 # httpx2 already requires anyio >= 4.10.0; retain OpenAI's upper bound.
 
