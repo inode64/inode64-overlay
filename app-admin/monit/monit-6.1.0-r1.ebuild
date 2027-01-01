@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit pam systemd
+inherit pam shell-completion systemd
 
 DESCRIPTION="Monitoring and managing daemons or similar programs running on a Unix system"
 HOMEPAGE="https://mmonit.com/monit/"
@@ -34,7 +34,8 @@ src_configure() {
 	local myeconfargs=(
 		$(use_with pam)
 		$(use_with ssl)
-		--enable-optimized
+		# Installed below: "make install" names it monit.bash
+		--with-bashcompletiondir=no
 	)
 	econf "${myeconfargs[@]}"
 }
@@ -52,6 +53,8 @@ src_install() {
 
 	newinitd "${FILESDIR}"/monit.initd-5.0-r1 monit
 	systemd_dounit system/startup/${PN}.service
+
+	newbashcomp system/bash/monit.bash ${PN}
 
 	use pam && newpamd "${FILESDIR}"/${PN}.pamd ${PN}
 }
