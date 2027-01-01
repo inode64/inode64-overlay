@@ -20,7 +20,6 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	>=dev-python/fastmcp-4.0.0[${PYTHON_USEDEP}]
-	<dev-python/fastmcp-5[${PYTHON_USEDEP}]
 	>=dev-python/httpx2-2.12.0[${PYTHON_USEDEP}]
 "
 
