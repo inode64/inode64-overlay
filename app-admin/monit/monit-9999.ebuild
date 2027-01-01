@@ -27,7 +27,6 @@ BDEPEND="
 	dev-build/libtool
 	dev-lang/perl
 "
-PATCHES=( "${FILESDIR}/monit_404.patch" )
 
 src_prepare() {
 	default
