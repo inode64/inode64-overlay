@@ -62,18 +62,22 @@ if [ "$cp" == "dev-util/osv-scanner" ]; then
 	upload_lockfile -vendor.tar.xz
 fi
 
-if [ "$cp" == "app-backup/autorestic" ] || \
+if [ "$cp" == "app-admin/sermo" ] || \
+    [ "$cp" == "app-backup/autorestic" ] || \
     [ "$cp" == "app-backup/backrest" ] || \
     [ "$cp" == "app-backup/wal-g" ] || \
     [ "$cp" == "app-backup/rest-server" ] || \
     [ "$cp" == "app-backup/resticprofile" ] || \
+    [ "$cp" == "app-forensics/fsledger" ] || \
     [ "$cp" == "app-metrics/alloy" ] || \
     [ "$cp" == "app-metrics/mcp-grafana" ] || \
     [ "$cp" == "app-metrics/mysqld_exporter" ] || \
     [ "$cp" == "app-metrics/varnish_exporter" ] || \
+    [ "$cp" == "app-portage/glus" ] || \
     [ "$cp" == "dev-php/composer" ] || \
     [ "$cp" == "mail-mta/mailpit" ] || \
     [ "$cp" == "media-video/go2rtc" ] || \
+    [ "$cp" == "net-analyzer/netbrida" ] || \
     [ "$cp" == "sys-process/runitor" ] || \
     [ "$cp" == "net-vpn/nebula-mesh" ] || \
     [ "$cp" == "net-vpn/nebula" ] ; then
