@@ -28,12 +28,14 @@ KEYWORDS="~amd64"
 # The encoders import opentelemetry.sdk, which upstream leaves to the
 # exporters that use this package.
 RDEPEND="
-	~dev-python/opentelemetry-proto-${PV}[${PYTHON_USEDEP}]
-	~dev-python/opentelemetry-sdk-${PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-proto-${PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-sdk-$(ver_cut 1-2)[${PYTHON_USEDEP}]
 "
+# opentelemetry-test-utils imports private modules of the SDK it is released with.
 BDEPEND="
 	test? (
 		dev-python/asgiref[${PYTHON_USEDEP}]
+		=dev-python/opentelemetry-sdk-$(ver_cut 1-2)*[${PYTHON_USEDEP}]
 		dev-python/requests[${PYTHON_USEDEP}]
 	)
 "
