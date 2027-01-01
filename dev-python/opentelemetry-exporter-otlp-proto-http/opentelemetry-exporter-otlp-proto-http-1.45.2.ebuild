@@ -8,9 +8,9 @@ PYTHON_COMPAT=( python3_{12..14} )
 
 inherit distutils-r1
 
-# Version of opentelemetry-exporter-otlp-common and -http-transport
-# released with this tag.
-OTEL_CONTRIB_PV=0.66_beta2
+# opentelemetry-exporter-otlp-common is released with this tag as 0.(N+21)bM
+# for 1.N.M.
+OTEL_CONTRIB_PV="0.$(( $(ver_cut 2) + 21 ))_beta$(ver_cut 3)"
 MY_P="opentelemetry-python-${PV}"
 DESCRIPTION="OpenTelemetry Collector Protobuf over HTTP Exporter"
 HOMEPAGE="
@@ -30,8 +30,8 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	>=dev-python/googleapis-common-protos-1.52[${PYTHON_USEDEP}]
-	~dev-python/opentelemetry-exporter-otlp-common-${OTEL_CONTRIB_PV}[${PYTHON_USEDEP}]
-	~dev-python/opentelemetry-exporter-otlp-proto-common-${PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-exporter-otlp-common-${OTEL_CONTRIB_PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-exporter-otlp-proto-common-${PV}[${PYTHON_USEDEP}]
 	>=dev-python/requests-2.7[${PYTHON_USEDEP}]
 "
 
