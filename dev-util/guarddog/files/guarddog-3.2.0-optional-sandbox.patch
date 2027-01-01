@@ -1,0 +1,17 @@
+Without nono-py, report the sandbox as unavailable: the scan still stops and
+asks for --no-sandbox, instead of ending in a ModuleNotFoundError.
+
+--- a/guarddog/sandbox.py
++++ b/guarddog/sandbox.py
+@@ -21,7 +21,10 @@
+ 
+ def is_available() -> bool:
+     """Check if the platform supports sandboxing via nono-py."""
+-    import nono_py as nono  # type: ignore[import-not-found]
++    try:
++        import nono_py as nono  # type: ignore[import-not-found]
++    except ModuleNotFoundError:
++        return False
+ 
+     return nono.is_supported()
+ 

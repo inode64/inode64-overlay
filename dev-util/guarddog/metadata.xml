@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<use>
+		<flag name="sandbox">Extract and scan packages inside a Landlock sandbox with <pkg>dev-python/nono-py</pkg>. Without it every scan needs --no-sandbox</flag>
+	</use>
+	<upstream>
+		<remote-id type="pypi">guarddog</remote-id>
+		<remote-id type="github">DataDog/guarddog</remote-id>
+	</upstream>
+</pkgmetadata>

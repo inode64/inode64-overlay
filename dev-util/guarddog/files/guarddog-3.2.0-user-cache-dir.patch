@@ -1,0 +1,86 @@
+The lists of popular packages expire after 30 days and are refreshed in the
+directory of the package, so a user scan ends in PermissionError and a root
+one modifies installed files. Save them in the cache of the user and read
+whichever copy is newer.
+
+From ALT Linux, by Bogdan Boguslavskij <bogdanb@altlinux.org>:
+https://packages.altlinux.org/en/sisyphus/srpms/python3-module-guarddog/
+
+--- a/guarddog/analyzer/metadata/typosquatting.py
++++ b/guarddog/analyzer/metadata/typosquatting.py
+@@ -60,16 +60,27 @@
+         Returns:
+             set: Set of package names
+         """
+-        resources_dir = TOP_PACKAGES_CACHE_LOCATION
+-        if resources_dir is None:
+-            resources_dir = os.path.abspath(
+-                os.path.join(os.path.dirname(__file__), "resources")
+-            )
+-
+-        top_packages_path = os.path.join(resources_dir, packages_filename)
+-        log.debug(f"Loading cache from: {top_packages_path}")
++        # Bundled resources are read-only; refreshed data goes to the cache
++        # directory. Whichever is fresher wins.
++        bundled_path = os.path.join(
++            os.path.dirname(__file__), "resources", packages_filename
++        )
++        cache_path = os.path.join(TOP_PACKAGES_CACHE_LOCATION, packages_filename)
++        log.debug(f"Loading cache from: {cache_path} (bundled: {bundled_path})")
+ 
+-        cache_data = self._load_cache_file(top_packages_path)
++        candidates = [
++            data
++            for data in (
++                self._load_cache_file(cache_path),
++                self._load_cache_file(bundled_path),
++            )
++            if data
++        ]
++        cache_data = max(
++            candidates,
++            key=lambda data: data.get("downloaded_timestamp") or 0,
++            default=None,
++        )
+ 
+         if cache_data:
+             log.debug(f"Cache loaded successfully with keys: {list(cache_data.keys())}")
+@@ -104,10 +115,16 @@
+ 
+                 if top_packages_information is not None:
+                     log.info(
+-                        f"Saving refreshed cache with {len(top_packages_information)} packages to {top_packages_path}"
++                        f"Saving refreshed cache with {len(top_packages_information)} packages to {cache_path}"
++                    )
++                try:
++                    os.makedirs(TOP_PACKAGES_CACHE_LOCATION, exist_ok=True)
++                    with open(cache_path, "w") as f:
++                        json.dump(cache_data, f, ensure_ascii=False, indent=4)
++                except OSError as e:
++                    log.warning(
++                        f"Failed to save top packages cache to {cache_path}: {e}"
+                     )
+-                with open(top_packages_path, "w+") as f:
+-                    json.dump(cache_data, f, ensure_ascii=False, indent=4)
+             else:
+                 log.warning(
+                     f"Failed to download new cache data from {popular_packages_url}"
+--- a/guarddog/utils/config.py
++++ b/guarddog/utils/config.py
+@@ -41,12 +41,13 @@
+ 
+ """
+ This parameter specifies the location of the top packages cache
+-- Default: guarddog/analyzer/metadata/resources
++- Default: $XDG_CACHE_HOME/guarddog
+ """
+ TOP_PACKAGES_CACHE_LOCATION: str = os.environ.get(
+     "GUARDDOG_TOP_PACKAGES_CACHE_LOCATION",
+-    os.path.abspath(
+-        os.path.join(os.path.dirname(__file__), "../analyzer/metadata/resources")
++    os.path.join(
++        os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
++        "guarddog",
+     ),
+ )
+ 
