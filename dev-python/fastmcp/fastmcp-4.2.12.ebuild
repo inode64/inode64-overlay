@@ -27,19 +27,15 @@ KEYWORDS="~amd64"
 # Audit bundled fastmcp_slim/pyproject.toml, not root Requires-Dist, which only
 # pins slim extras. # verified 2026-11-01
 RDEPEND="
-	<dev-python/mcp-types-3[${PYTHON_USEDEP}]
 	>=dev-python/platformdirs-4.0.0[${PYTHON_USEDEP}]
 	dev-python/email-validator[${PYTHON_USEDEP}]
 	>=dev-python/pydantic-settings-2.0.0[${PYTHON_USEDEP}]
-	>=dev-python/python-dotenv-1.1.0[${PYTHON_USEDEP}]
 	>=dev-python/rich-13.9.4[${PYTHON_USEDEP}]
 	>=dev-python/exceptiongroup-1.2.2[${PYTHON_USEDEP}]
 	>=dev-python/mcp-2.3.0[${PYTHON_USEDEP}]
-	<dev-python/mcp-3[${PYTHON_USEDEP}]
 	>=dev-python/starlette-1.0.1[${PYTHON_USEDEP}]
 	>=dev-python/authlib-1.6.11[${PYTHON_USEDEP}]
 	>=dev-python/py-key-value-aio-0.4.6[${PYTHON_USEDEP}]
-	<dev-python/py-key-value-aio-0.6[${PYTHON_USEDEP}]
 	>=dev-python/cyclopts-4.0.0[${PYTHON_USEDEP}]
 	>=dev-python/griffelib-2.0.0[${PYTHON_USEDEP}]
 	>=dev-python/jsonref-1.1.0[${PYTHON_USEDEP}]
@@ -49,7 +45,6 @@ RDEPEND="
 	>=dev-python/pyperclip-1.9.0[${PYTHON_USEDEP}]
 	>=dev-python/python-multipart-0.0.26[${PYTHON_USEDEP}]
 	>=dev-python/pyyaml-6.0[${PYTHON_USEDEP}]
-	<dev-python/pyyaml-7.0[${PYTHON_USEDEP}]
 	>=dev-python/uncalled-for-0.4.0[${PYTHON_USEDEP}]
 	>=dev-python/uvicorn-0.35[${PYTHON_USEDEP}]
 	>=dev-python/watchfiles-1.0.0[${PYTHON_USEDEP}]
