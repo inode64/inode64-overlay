@@ -1,0 +1,45 @@
+The release 1.46 of opentelemetry-api renamed opentelemetry._logs to opentelemetry.logs.
+Fall back to the old name to support 1.45 too, as opentelemetry.instrumentation.log_utils does.
+
+--- a/src/opentelemetry/instrumentation/logging/__init__.py
++++ b/src/opentelemetry/instrumentation/logging/__init__.py
+@@ -66,5 +66,8 @@
+ )
+ from opentelemetry.instrumentation.logging.package import _instruments
+-from opentelemetry.logs import get_logger_provider
++try:
++    from opentelemetry.logs import get_logger_provider
++except ImportError:
++    from opentelemetry._logs import get_logger_provider
+ from opentelemetry.trace import (
+     INVALID_SPAN,
+--- a/src/opentelemetry/instrumentation/logging/handler.py
++++ b/src/opentelemetry/instrumentation/logging/handler.py
+@@ -14,11 +14,20 @@
+ from opentelemetry.context import get_current
+ from opentelemetry.instrumentation.log_utils import std_to_otel
+-from opentelemetry.logs import (
+-    LoggerProvider,
+-    LogRecord,
+-    NoOpLogger,
+-    get_logger,
+-    get_logger_provider,
+-)
++try:
++    from opentelemetry.logs import (
++        LoggerProvider,
++        LogRecord,
++        NoOpLogger,
++        get_logger,
++        get_logger_provider,
++    )
++except ImportError:
++    from opentelemetry._logs import (
++        LoggerProvider,
++        LogRecord,
++        NoOpLogger,
++        get_logger,
++        get_logger_provider,
++    )
+ from opentelemetry.semconv._incubating.attributes import (
+     event_attributes,

@@ -46,6 +46,10 @@ BDEPEND="
 	)
 "
 
+PATCHES=(
+	"${FILESDIR}"/${PN}-api-1.45.patch
+)
+
 EPYTEST_PLUGINS=()
 distutils_enable_tests pytest
 
