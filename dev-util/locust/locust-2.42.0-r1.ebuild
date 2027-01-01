@@ -16,6 +16,8 @@ SRC_URI="https://github.com/locustio/${PN}/archive/refs/tags/${PV}.tar.gz -> ${P
 "
 
 LICENSE="MIT"
+# Dependent licenses of the built web UI
+LICENSE+=" 0BSD Apache-2.0 BSD"
 SLOT="0"
 KEYWORDS="~amd64"
 
