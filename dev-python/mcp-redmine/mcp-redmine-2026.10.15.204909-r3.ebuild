@@ -23,7 +23,6 @@ RDEPEND="
 	acct-user/mcp-redmine
 	dev-python/httpx[${PYTHON_USEDEP}]
 	>=dev-python/mcp-2[${PYTHON_USEDEP}]
-	<dev-python/mcp-3[${PYTHON_USEDEP}]
 	dev-python/pyyaml[${PYTHON_USEDEP}]
 "
 
