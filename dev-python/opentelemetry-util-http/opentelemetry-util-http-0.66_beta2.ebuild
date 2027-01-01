@@ -10,8 +10,8 @@ inherit distutils-r1
 
 MY_PV=${PV/_beta/b}
 MY_P="opentelemetry-python-contrib-${MY_PV}"
-# opentelemetry-python release that pins the same semantic conventions
-OTEL_PV=1.45.2
+# 0.NbM is released together with opentelemetry-python 1.(N-21).M.
+OTEL_PV="1.$(( $(ver_cut 2) - 21 )).$(ver_cut 4)"
 OTEL_P="opentelemetry-python-${OTEL_PV}"
 
 DESCRIPTION="Web util for OpenTelemetry"
@@ -38,13 +38,14 @@ KEYWORDS="~amd64"
 # conventions; opentelemetry.util.http.httplib also needs
 # opentelemetry-instrumentation, which every user of that module pulls in.
 RDEPEND="
-	~dev-python/opentelemetry-semantic-conventions-${OTEL_PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-semantic-conventions-$(ver_cut 1-2 ${OTEL_PV})[${PYTHON_USEDEP}]
 "
+# opentelemetry-test-utils imports private modules of the SDK it is released with.
 BDEPEND="
 	test? (
 		dev-python/asgiref[${PYTHON_USEDEP}]
-		~dev-python/opentelemetry-instrumentation-${PV}[${PYTHON_USEDEP}]
-		~dev-python/opentelemetry-sdk-${OTEL_PV}[${PYTHON_USEDEP}]
+		>=dev-python/opentelemetry-instrumentation-${PV}[${PYTHON_USEDEP}]
+		=dev-python/opentelemetry-sdk-$(ver_cut 1-2 ${OTEL_PV})*[${PYTHON_USEDEP}]
 		dev-python/requests[${PYTHON_USEDEP}]
 	)
 "
