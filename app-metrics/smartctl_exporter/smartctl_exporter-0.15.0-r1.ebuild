@@ -13,6 +13,8 @@ SRC_URI="https://github.com/prometheus-community/${PN}/archive/v${PV}.tar.gz -> 
 SRC_URI+=" https://github.com/gentoo-golang-dist/${PN}/releases/download/v${PV}/${P}-vendor.tar.xz"
 
 LICENSE="Apache-2.0"
+# Dependent licenses
+LICENSE+=" BSD MIT"
 SLOT="0"
 KEYWORDS="~amd64 ~riscv ~x86"
 
