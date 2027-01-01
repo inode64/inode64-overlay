@@ -5,11 +5,11 @@
 		<email>web@inode64.com</email>
 		<name>Fco. Javier Félix</name>
 	</maintainer>
-		<maintainer type="project" proxied="proxy">
+	<maintainer type="project" proxied="proxy">
 		<email>proxy-maint@gentoo.org</email>
 		<name>Proxy Maintainers</name>
 	</maintainer>
 	<upstream>
-		<remote-id type="github">inode64/sermo</remote-id>
+		<remote-id type="github">inode64/Sermo</remote-id>
 	</upstream>
 </pkgmetadata>
