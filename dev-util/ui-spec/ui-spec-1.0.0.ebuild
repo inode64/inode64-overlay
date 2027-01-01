@@ -9,11 +9,17 @@ inherit python-single-r1
 
 DESCRIPTION="Annotate a web page in the browser and hand the changes to an AI assistant"
 HOMEPAGE="https://github.com/inode64/ui-spec"
-SRC_URI="https://github.com/inode64/ui-spec/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+
+if [[ ${PV} == *9999 ]] ; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/inode64/ui-spec.git"
+else
+	SRC_URI="https://github.com/inode64/ui-spec/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
 IUSE="test"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 RESTRICT="!test? ( test )"
