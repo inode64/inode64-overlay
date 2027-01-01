@@ -38,20 +38,20 @@ COMMON_DEPEND=">=app-arch/brotli-1.2.1:=
 	>=dev-cpp/ada-4.0.0:=
 	>=dev-cpp/simdutf-9.2.1-r1:=[atomic-base64(+)]
 	>=dev-libs/libuv-1.52.1:=
-	>=dev-libs/simdjson-5.0.3:=
+	>=dev-libs/simdjson-5.1.1:=
 	>=net-dns/c-ares-1.34.9:=
-	>=net-libs/nghttp2-1.70.0:=
-	>=net-libs/nghttp3-1.18.0:=
+	>=net-libs/nghttp2-1.71.0:=
+	>=net-libs/nghttp3-1.19.0:=
 	virtual/zlib:=
 	system-icu? ( >=dev-libs/icu-78:= )
 	ssl? (
 		system-ssl? (
-			>=net-libs/ngtcp2-1.25.0:=
+			>=net-libs/ngtcp2-1.26.0:=
 			>=dev-libs/openssl-3.5.9:0=
 		)
-		!system-ssl? ( >=net-libs/ngtcp2-1.25.0:=[-gnutls] )
+		!system-ssl? ( >=net-libs/ngtcp2-1.26.0:=[-gnutls] )
 	)
-	!ssl? ( >=net-libs/ngtcp2-1.25.0:= )
+	!ssl? ( >=net-libs/ngtcp2-1.26.0:= )
 	|| (
 		sys-devel/gcc:*
 		llvm-runtimes/libatomic-stub
