@@ -17,7 +17,7 @@ SLOT="0"
 KEYWORDS="~amd64 ~riscv ~x86"
 
 RDEPEND="sys-apps/smartmontools"
-BDEPEND=">=dev-lang/go-1.27.0"
+BDEPEND=">=dev-lang/go-1.26.0"
 
 PATCHES=( "${FILESDIR}/${P}-scsi-descriptors.patch" )
 
