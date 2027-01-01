@@ -68,6 +68,7 @@ if [ "$cp" == "app-admin/sermo" ] || \
     [ "$cp" == "app-backup/wal-g" ] || \
     [ "$cp" == "app-backup/rest-server" ] || \
     [ "$cp" == "app-backup/resticprofile" ] || \
+    [ "$cp" == "app-backup/virtkeep" ] || \
     [ "$cp" == "app-forensics/fsledger" ] || \
     [ "$cp" == "app-metrics/alloy" ] || \
     [ "$cp" == "app-metrics/mcp-grafana" ] || \
