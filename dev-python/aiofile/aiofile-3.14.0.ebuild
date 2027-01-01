@@ -16,8 +16,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	>=dev-python/caio-0.12.0[${PYTHON_USEDEP}]
-	<dev-python/caio-0.13[${PYTHON_USEDEP}]
+	>=dev-python/caio-1.0.0[${PYTHON_USEDEP}]
 "
 
 # Tests require unpackaged plugins.
