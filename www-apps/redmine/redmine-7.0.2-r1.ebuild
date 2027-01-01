@@ -61,7 +61,7 @@ ruby_add_rdepend "
 	>=dev-ruby/rubyzip-3.2.0:3
 	>=dev-ruby/sanitize-7.0:7
 	>=dev-ruby/stimulus-rails-1.3
-	~dev-ruby/rb_sys-0.9.117
+	dev-ruby/rb_sys:0
 "
 
 RDEPEND+="
