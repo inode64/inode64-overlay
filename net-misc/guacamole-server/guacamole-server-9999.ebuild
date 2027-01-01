@@ -36,7 +36,7 @@ COMMON_DEPEND="
 		net-libs/libwebsockets:=[client,ssl]
 		x11-libs/pango
 	)
-	rdp? ( ~net-misc/freerdp-3.9.0[client(+),ffmpeg,jpeg] )
+	rdp? ( net-misc/freerdp:3=[client(+),ffmpeg,jpeg] )
 	ssh? (
 		net-libs/libssh2
 		x11-libs/pango
