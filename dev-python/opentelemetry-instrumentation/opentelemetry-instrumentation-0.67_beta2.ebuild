@@ -34,8 +34,9 @@ LICENSE="Apache-2.0"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# Upstream pins the same release of each package. 1.45 is the oldest one that was tested.
 RDEPEND="
-	>=dev-python/opentelemetry-semantic-conventions-$(ver_cut 1-2 ${OTEL_PV})[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-semantic-conventions-1.45[${PYTHON_USEDEP}]
 	>=dev-python/packaging-18.0[${PYTHON_USEDEP}]
 	dev-python/wrapt[${PYTHON_USEDEP}]
 "
