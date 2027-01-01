@@ -33,6 +33,16 @@ SRC_URI+="
 	"
 
 LICENSE="Apache-2.0"
+# Dependent licenses, as listed in the target/licenses directories of the build.
+# Apache-1.1 stands for the Indiana University license of xpp3, derived from it.
+LICENSE+="
+	0BSD BSD CDDL CDDL-1.1 EPL-1.0 EPL-2.0 ISC MIT OFL-1.1 public-domain
+	ldap? ( Apache-1.1 dom4j )
+	mysql? ( GPL-2-with-MySQL-FLOSS-exception )
+	postgres? ( BSD-2 )
+	radius? ( LGPL-2.1 )
+	totp? ( Sun-BSD-no-nuclear-2005 )
+"
 SLOT="0"
 KEYWORDS="~amd64"
 IUSE="ldap +mysql postgres radius sso test totp"
