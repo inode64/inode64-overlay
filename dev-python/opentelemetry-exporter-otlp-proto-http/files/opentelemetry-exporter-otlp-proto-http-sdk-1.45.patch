@@ -1,0 +1,27 @@
+The release 1.46 of opentelemetry-sdk renamed opentelemetry.sdk._logs to opentelemetry.sdk.logs.
+Fall back to the old name to support 1.45 too, as opentelemetry.instrumentation.log_utils does.
+
+--- a/src/opentelemetry/exporter/otlp/proto/http/log_exporter/__init__.py
++++ b/src/opentelemetry/exporter/otlp/proto/http/log_exporter/__init__.py
+@@ -40,9 +40,16 @@
+     OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED,
+ )
+-from opentelemetry.sdk.logs import ReadableLogRecord
+-from opentelemetry.sdk.logs.export import (
+-    LogRecordExporter,
+-    LogRecordExportResult,
+-)
++try:
++    from opentelemetry.sdk.logs import ReadableLogRecord
++    from opentelemetry.sdk.logs.export import (
++        LogRecordExporter,
++        LogRecordExportResult,
++    )
++except ImportError:
++    from opentelemetry.sdk._logs import ReadableLogRecord
++    from opentelemetry.sdk._logs.export import (
++        LogRecordExporter,
++        LogRecordExportResult,
++    )
+ from opentelemetry.semconv._incubating.attributes.otel_attributes import (
+     OtelComponentTypeValues,

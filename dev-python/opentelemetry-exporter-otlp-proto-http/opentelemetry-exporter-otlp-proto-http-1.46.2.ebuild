@@ -35,6 +35,10 @@ RDEPEND="
 	>=dev-python/requests-2.7[${PYTHON_USEDEP}]
 "
 
+PATCHES=(
+	"${FILESDIR}"/${PN}-sdk-1.45.patch
+)
+
 EPYTEST_PLUGINS=()
 distutils_enable_tests pytest
 
