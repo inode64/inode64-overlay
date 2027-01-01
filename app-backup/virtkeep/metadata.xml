@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person" proxied="yes">
+		<email>web@inode64.com</email>
+		<name>Fco. Javier Félix</name>
+	</maintainer>
+	<use>
+		<flag name="apparmor">Install the AppArmor rule that lets QEMU create its socket in the working directory</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">inode64/virtkeep</remote-id>
+	</upstream>
+</pkgmetadata>
