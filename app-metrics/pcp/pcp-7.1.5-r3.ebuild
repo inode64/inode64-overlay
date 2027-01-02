@@ -100,6 +100,13 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# Fixed in 7.2.4: a pattern rule without a recipe adds no prerequisites, so
+	# parallel make could compile libvalkey before its headers were linked
+	sed -e 's/^%\.o: \$(LIBVALKEY_XFILES)$/$(OBJECTS): $(LIBVALKEY_XFILES)/' \
+		-i src/libvalkey/src/GNUmakefile || die
+	# Fixed in 7.2.4: two missing line continuations left @path@ and @sapath@
+	# in the installed cron.d/pcp-pmlogger-daily-report
+	sed -e "s/';'$/& \\\\/" -i src/pmlogger/GNUmakefile || die
 	eapply_user
 }
 
@@ -151,6 +158,9 @@ src_install() {
 	rm -r "${ED}"/usr/share/doc/pcp-doc || die
 	rm -rf "${ED}"/var/log || die
 	rm -rf "${ED}"/run || die
+
+	# pmdaopentelemetry fails at startup when its config.d is missing
+	keepdir /var/lib/pcp/pmdas/opentelemetry/config.d
 }
 
 pkg_postinst() {
