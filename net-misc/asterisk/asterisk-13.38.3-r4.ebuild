@@ -47,6 +47,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-13.38.2-r1-menuselect-exitcodes.patch"
 	"${FILESDIR}/${PN}-13.38.2-r2-func_odbc_minargs-ARGC.patch"
 	"${FILESDIR}/${PN}-13.38.3-gethostbyname_r-guard.patch"
+	"${FILESDIR}/${PN}-13.38.3-libilbc-3.patch"
 )
 
 DEPEND="acct-user/asterisk
@@ -100,7 +101,7 @@ DEPEND="acct-user/asterisk
 	vorbis? (
 		media-libs/libvorbis
 	)
-	voicemail_storage_imap? ( virtual/imap-c-client )
+	voicemail_storage_imap? ( net-libs/c-client[ssl=] )
 	xmpp? ( dev-libs/iksemel )
 "
 
@@ -163,6 +164,7 @@ src_configure() {
 		--with-popt \
 		--with-z \
 		--with-libedit \
+		--without-uriparser \
 		$(use_with caps cap) \
 		$(use_with lua lua) \
 		$(use_with http gmime) \
