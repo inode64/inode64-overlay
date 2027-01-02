@@ -133,6 +133,10 @@ src_prepare() {
 		-i tensilelite/Makefile || die
 	popd || die
 
+	# git only provides a commit hash, which the release tarball does not have
+	sed -e "/find_package(Git REQUIRED)/d" \
+		-i "${WORKDIR}"/shared/origami/cmake/dependencies.cmake || die
+
 	cmake_src_prepare
 }
 
