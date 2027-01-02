@@ -52,6 +52,9 @@ PATCHES=(
 )
 
 src_prepare() {
+	# roctx.h pulls <iostream> in. This file has CRLF line endings, which git can strip
+	# from a patch on commit, leaving one that no longer applies.
+	sed -e '/ipc_mem_handler.h"/a #include <iostream>' -i src/algorithms/dda/ipc/ipc_init.cu || die
 	# libstdc++ visibility workaround includes a libstdc++-internal header; <cstddef> includes
 	# it with libstdc++ (__has_include does not help: clang's cuda_wrappers provide a wrapper)
 	sed -e 's:^#include <bits/c++config.h>$:#include <cstddef>:' -i src/include/nccl_common.h || die
