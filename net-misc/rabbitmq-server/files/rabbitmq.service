@@ -8,8 +8,6 @@ ExecStop=/usr/libexec/rabbitmq/rabbitmqctl stop
 WorkingDirectory=/var/lib/rabbitmq
 User=rabbitmq
 Group=rabbitmq
-StandardOutput=syslog
-StandardError=syslog
 Restart=always
 
 [Install]
