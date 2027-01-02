@@ -41,6 +41,7 @@ RDEPEND="dev-util/hip:${SLOT}
 	)
 "
 DEPEND="${RDEPEND}"
+BDEPEND="dev-build/rocm-cmake"
 
 PATCHES=(
 	"${FILESDIR}/${PN}-6.4.1-fix-libcxx.patch"
