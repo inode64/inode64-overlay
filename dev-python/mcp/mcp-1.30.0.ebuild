@@ -23,7 +23,6 @@ RDEPEND="
 	>=dev-python/pydantic-2.12.0[${PYTHON_USEDEP}]
 	>=dev-python/pydantic-settings-2.5.2[${PYTHON_USEDEP}]
 	>=dev-python/pyjwt-2.10.1[${PYTHON_USEDEP}]
-	>=dev-python/python-dotenv-1.0.0[${PYTHON_USEDEP}]
 	>=dev-python/python-multipart-0.0.9[${PYTHON_USEDEP}]
 	>=dev-python/sse-starlette-1.6.1[${PYTHON_USEDEP}]
 	>=dev-python/typer-0.16.0[${PYTHON_USEDEP}]
