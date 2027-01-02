@@ -136,6 +136,10 @@ src_prepare() {
 	sed -e "/#include <cxxabi.h>/a #include <cstdlib>" \
 		-i tensilelite/rocisa/rocisa/src/helper.cpp || die
 
+	# git only provides a commit hash, which the release tarball does not have
+	sed -e "/find_package(Git REQUIRED)/d" \
+		-i "${WORKDIR}"/shared/origami/cmake/dependencies.cmake || die
+
 	cmake_src_prepare
 }
 
