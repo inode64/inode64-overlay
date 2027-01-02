@@ -14,26 +14,27 @@ LICENSE="BSD"
 SLOT=0
 KEYWORDS="~amd64 ~arm64"
 
-# itemloaders supplies itemadapter and parsel (including cssselect).
-# pyopenssl supplies cryptography; twisted[http2] supplies h2 and priority.
+# itemloaders supplies itemadapter and parsel (including cssselect), w3lib
+# supplies frostwork. pyopenssl supplies cryptography; twisted[http2] supplies
+# h2 and priority. Upstream also lists aiodns, which it only uses on Windows.
 RDEPEND="
 	>=app-arch/brotli-1.2.0[python,${PYTHON_USEDEP}]
+	>=dev-python/aioftp-0.26.1[${PYTHON_USEDEP}]
 	>=dev-python/aiohttp-3.13.3[${PYTHON_USEDEP}]
-	>=dev-python/charset-normalizer-3.4.0[${PYTHON_USEDEP}]
 	>=dev-python/defusedxml-0.7.1[${PYTHON_USEDEP}]
-	>=dev-python/itemloaders-1.0.1[${PYTHON_USEDEP}]
-	>=dev-python/lxml-4.6.4[${PYTHON_USEDEP}]
+	>=dev-python/formerly-0.1.0[${PYTHON_USEDEP}]
+	>=dev-python/itemloaders-1.0.5[${PYTHON_USEDEP}]
+	>=dev-python/lxml-4.9.4[${PYTHON_USEDEP}]
 	dev-python/packaging[${PYTHON_USEDEP}]
 	>=dev-python/platformdirs-2.0.0[${PYTHON_USEDEP}]
-	>=dev-python/protego-0.1.15[${PYTHON_USEDEP}]
+	>=dev-python/protego-0.2.0[${PYTHON_USEDEP}]
 	>=dev-python/pydispatcher-2.0.5[${PYTHON_USEDEP}]
 	>=dev-python/pyopenssl-24.3.0[${PYTHON_USEDEP}]
-	>=dev-python/queuelib-1.6.1[${PYTHON_USEDEP}]
+	>=dev-python/queuelib-1.8.0[${PYTHON_USEDEP}]
 	>=dev-python/service-identity-24.2.0[${PYTHON_USEDEP}]
 	dev-python/tldextract[${PYTHON_USEDEP}]
-	>=dev-python/twisted-21.7.0[http2,${PYTHON_USEDEP}]
-	>=dev-python/w3lib-2.1.1[${PYTHON_USEDEP}]
-	>=dev-python/zope-interface-5.1.0[${PYTHON_USEDEP}]
+	>=dev-python/twisted-23.10.0[http2,${PYTHON_USEDEP}]
+	>=dev-python/w3lib-2.6.0[${PYTHON_USEDEP}]
 	$(python_gen_cond_dep '
 		>=dev-python/backports-zstd-1.3.0[${PYTHON_USEDEP}]
 	' python3_13)
