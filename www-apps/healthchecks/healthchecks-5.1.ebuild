@@ -28,11 +28,11 @@ DOCS=( README.md SECURITY.md )
 
 RDEPEND="
 	${PYTHON_DEPS}
-	apache? ( www-apache/mod_wsgi )
+	apache? ( www-apache/mod_wsgi[${PYTHON_SINGLE_USEDEP}] )
 	nginx? ( www-servers/nginx )
 	sqlite? ( $(python_gen_impl_dep sqlite) )
-	!apache? ( !nginx? ( www-servers/uwsgi ) )
 	$(python_gen_cond_dep '
+		!apache? ( !nginx? ( www-servers/uwsgi[python,${PYTHON_USEDEP}] ) )
 		apprise? ( dev-python/apprise[${PYTHON_USEDEP}] )
 		mysql? ( dev-python/mysqlclient[${PYTHON_USEDEP}] )
 		postgres? ( dev-python/psycopg[${PYTHON_USEDEP}] )
@@ -41,7 +41,8 @@ RDEPEND="
 		>=dev-python/django-6.1[${PYTHON_USEDEP}]
 		dev-python/django-compressor[${PYTHON_USEDEP}]
 		dev-python/django-stubs-ext[${PYTHON_USEDEP}]
-		>=dev-python/fido2-2.0.0[${PYTHON_USEDEP}]
+		>=dev-python/fido2-2.3.0[${PYTHON_USEDEP}]
+		dev-python/minismtpd[${PYTHON_USEDEP}]
 		dev-python/oncalendar[${PYTHON_USEDEP}]
 		dev-python/pycurl[${PYTHON_USEDEP}]
 		dev-python/pydantic[${PYTHON_USEDEP}]
