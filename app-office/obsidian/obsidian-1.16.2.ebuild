@@ -47,14 +47,12 @@ RDEPEND="
 	sys-libs/glibc
 	virtual/libudev
 	x11-libs/gtk+:3
-	x11-libs/libXScrnSaver
 	x11-libs/libXcomposite
 	x11-libs/libXdamage
 	x11-libs/libXfixes
 	x11-libs/libXrandr
 	x11-libs/libxcb
 	x11-libs/libxkbcommon
-	x11-libs/libxshmfence
 	appindicator? ( dev-libs/libayatana-appindicator )
 "
 
