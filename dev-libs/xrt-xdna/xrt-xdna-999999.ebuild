@@ -19,6 +19,7 @@ if [[ ${PV} == 999999 ]] ; then
 		# aiebu bundles zstd as a submodule and globs its sources directly
 		xrt/src/runtime_src/core/common/aiebu/src/cpp/zstd
 		xrt/src/runtime_src/core/common/elf
+		xrt/src/runtime_src/core/common/gsl
 		xrt/src/runtime_src/xdp
 	)
 	inherit git-r3
