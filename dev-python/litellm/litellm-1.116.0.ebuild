@@ -5,13 +5,19 @@ EAPI=8
 
 DISTUTILS_EXT=1
 DISTUTILS_USE_PEP517=maturin
+# build_backend only wraps maturin to move litellm/cli to litellm_cli; without it
+# the litellm_cli package points to litellm/cli
+DISTUTILS_UPSTREAM_PEP517=standalone
 DISTUTILS_SINGLE_IMPL=1
 PYTHON_COMPAT=( python3_{12..14} )
 
-# litellm-rust: rust-version = "1.88", but vendored crates require 1.94.1
+# litellm/rust: rust-version = "1.88", but vendored crates require 1.94.1
 RUST_MIN_VER="1.94.1"
 CRATES="
 	adler2@2.0.1
+	aead@0.5.2
+	aes-gcm@0.10.3
+	aes@0.8.4
 	ahash@0.8.12
 	aho-corasick@1.1.5
 	alloca@0.4.0
@@ -20,43 +26,48 @@ CRATES="
 	anes@0.1.6
 	anstyle@1.0.14
 	anyhow@1.0.104
-	arbitrary@1.4.2
-	arc-swap@1.9.2
+	arc-swap@1.9.5
 	arcstr@1.2.0
+	arraydeque@0.5.1
 	asn1-rs-derive@0.6.0
 	asn1-rs-impl@0.2.0
 	asn1-rs@0.7.2
 	assert-json-diff@2.0.2
+	astral-tokio-tar@0.6.4
 	async-compression@0.4.46
 	async-lock@3.4.2
 	async-stream-impl@0.3.6
 	async-stream@0.3.6
 	async-trait@0.1.91
+	atoi@2.0.0
 	atomic-waker@1.1.2
 	autocfg@1.5.1
 	aws-config@1.9.0
-	aws-credential-types@1.3.0
-	aws-lc-rs@1.17.3
-	aws-lc-sys@0.43.0
+	aws-credential-types@1.3.2
+	aws-lc-fips-sys@0.14.4
+	aws-lc-rs@1.19.0
+	aws-lc-sys@0.47.0
 	aws-runtime@1.9.4
 	aws-sdk-kms@1.120.0
 	aws-sdk-s3@1.146.1
 	aws-sdk-secretsmanager@1.117.0
+	aws-sdk-sso@1.111.0
+	aws-sdk-ssooidc@1.113.0
 	aws-sdk-sts@1.108.0
-	aws-sigv4@1.5.3
-	aws-smithy-async@1.3.0
+	aws-sigv4@1.7.0
+	aws-smithy-async@1.3.1
 	aws-smithy-checksums@0.65.0
-	aws-smithy-eventstream@0.61.4
+	aws-smithy-eventstream@0.61.6
 	aws-smithy-http-client@1.4.2
-	aws-smithy-http@0.64.0
+	aws-smithy-http@0.64.3
 	aws-smithy-json@0.63.1
 	aws-smithy-observability@0.3.0
 	aws-smithy-query@0.61.1
-	aws-smithy-runtime-api-macros@1.1.0
-	aws-smithy-runtime-api@1.16.2
+	aws-smithy-runtime-api-macros@1.2.0
+	aws-smithy-runtime-api@1.22.2
 	aws-smithy-runtime@1.14.2
 	aws-smithy-schema@0.2.1
-	aws-smithy-types@1.6.4
+	aws-smithy-types@1.10.0
 	aws-smithy-xml@0.61.1
 	aws-smithy-xml@0.62.1
 	aws-types@1.6.0
@@ -67,10 +78,14 @@ CRATES="
 	azure_identity@1.0.0
 	azure_storage_blob@1.1.0
 	azure_storage_common@1.0.0
+	backon@1.6.0
+	base16ct@0.2.0
 	base64-simd@0.8.0
 	base64@0.13.1
 	base64@0.22.1
 	base64@0.23.1
+	base64ct@1.8.3
+	bindgen@0.73.0
 	bit-set@0.8.0
 	bit-vec@0.8.0
 	bit-vec@0.9.1
@@ -78,7 +93,12 @@ CRATES="
 	bitflags@2.13.1
 	block-buffer@0.10.4
 	block-buffer@0.12.1
+	block-padding@0.3.3
+	bollard-buildkit-proto@0.7.0
+	bollard-stubs@1.52.1-rc.29.1.3
+	bollard@0.20.2
 	borrow-or-share@0.2.4
+	bs58@0.5.1
 	bstr@1.13.1
 	bumpalo@3.20.3
 	bytecount@0.6.9
@@ -87,7 +107,9 @@ CRATES="
 	bytes@1.12.1
 	cast@0.3.0
 	castaway@0.2.4
+	cbc@0.1.2
 	cc@1.3.0
+	cexpr@0.6.0
 	cfg-if@1.0.4
 	cfg_aliases@0.2.2
 	chacha20@0.10.1
@@ -95,6 +117,8 @@ CRATES="
 	ciborium-io@0.2.2
 	ciborium-ll@0.2.2
 	ciborium@0.2.2
+	cipher@0.4.4
+	clang-sys@1.9.1
 	clap@4.6.7
 	clap_builder@4.6.7
 	clap_lex@1.1.0
@@ -105,31 +129,41 @@ CRATES="
 	compression-codecs@0.4.41
 	compression-core@0.4.33
 	const-oid@0.10.2
+	const-oid@0.9.6
+	constant_time_eq@0.6.1
 	core-foundation-sys@0.8.7
 	core-foundation@0.10.1
 	cpufeatures@0.2.17
 	cpufeatures@0.3.0
+	crc-catalog@2.5.0
 	crc-fast@1.10.0
 	crc16@0.4.0
 	crc32c@0.6.8
 	crc32fast@1.5.1
+	crc@3.4.0
 	criterion-plot@0.8.2
 	criterion@0.8.2
 	crossbeam-channel@0.5.17
 	crossbeam-deque@0.8.7
 	crossbeam-epoch@0.9.20
+	crossbeam-queue@0.3.14
 	crossbeam-utils@0.8.22
 	crunchy@0.2.4
+	crypto-bigint@0.5.5
 	crypto-common@0.1.7
 	crypto-common@0.2.2
+	crypto_secretbox@0.1.1
+	ctr@0.9.2
 	ctutils@0.4.2
+	curve25519-dalek-derive@0.1.1
+	curve25519-dalek@4.1.3
 	daachorse@3.0.3
 	darling@0.20.11
-	darling@0.21.3
+	darling@0.23.0
 	darling_core@0.20.11
-	darling_core@0.21.3
+	darling_core@0.23.0
 	darling_macro@0.20.11
-	darling_macro@0.21.3
+	darling_macro@0.23.0
 	dary_heap@0.3.9
 	data-encoding@2.11.0
 	data-url@0.3.2
@@ -139,21 +173,31 @@ CRATES="
 	defmt-parser@1.0.0
 	defmt@1.1.1
 	der-parser@10.0.0
+	der@0.7.10
 	deranged@0.5.8
-	derive_arbitrary@1.4.2
 	derive_builder@0.20.2
 	derive_builder_core@0.20.2
 	derive_builder_macro@0.20.2
+	des@0.8.1
 	digest@0.10.7
 	digest@0.11.3
 	displaydoc@0.2.6
+	docker_credential@1.4.0
+	dotenvy@0.15.7
 	dunce@1.0.5
 	dyn-clone@1.0.20
+	ecdsa@0.16.9
+	ed25519-dalek@2.2.0
+	ed25519@2.2.3
 	either@1.16.0
+	elliptic-curve@0.13.8
 	email_address@0.2.9
+	encoding_rs@0.8.35
+	envy@0.4.2
 	equivalent@1.0.2
 	errno@0.3.14
 	esaxx-rs@0.1.10
+	etcetera@0.11.0
 	event-listener-strategy@0.5.4
 	event-listener@5.4.2
 	fallible-iterator@0.3.0
@@ -161,10 +205,14 @@ CRATES="
 	fancy-regex@0.17.0
 	fancy-regex@0.19.2
 	fastrand@2.5.0
+	ferroid@2.0.0
+	ff@0.13.1
+	fiat-crypto@0.2.9
 	filetime@0.2.29
 	find-msvc-tools@0.1.9
 	flate2@1.1.10
 	fluent-uri@0.4.1
+	flume@0.12.0
 	fnv@1.0.7
 	foldhash@0.2.0
 	form_urlencoded@1.2.2
@@ -173,6 +221,7 @@ CRATES="
 	futures-channel@0.3.33
 	futures-core@0.3.33
 	futures-executor@0.3.33
+	futures-intrusive@0.5.0
 	futures-io@0.3.33
 	futures-macro@0.3.33
 	futures-sink@0.3.33
@@ -185,6 +234,7 @@ CRATES="
 	getrandom@0.2.17
 	getrandom@0.3.4
 	getrandom@0.4.3
+	ghash@0.5.1
 	glob@0.3.4
 	google-cloud-auth@1.16.0
 	google-cloud-gax-internal@0.7.18
@@ -197,17 +247,21 @@ CRATES="
 	google-cloud-rpc@1.6.0
 	google-cloud-type@1.6.0
 	google-cloud-wkt@1.7.0
-	h2@0.3.27
+	group@0.13.0
 	h2@0.4.15
 	half@2.7.1
 	hashbrown@0.12.3
 	hashbrown@0.16.1
 	hashbrown@0.17.1
-	hashlink@0.12.2
+	hashlink@0.11.1
 	heck@0.5.0
 	hermit-abi@0.5.3
 	hex@0.4.3
+	hkdf@0.12.4
+	hkdf@0.13.0
+	hmac@0.12.1
 	hmac@0.13.0
+	home@0.5.12
 	http-body-util@0.1.4
 	http-body@0.4.6
 	http-body@1.1.0
@@ -216,12 +270,12 @@ CRATES="
 	httparse@1.10.1
 	httpdate@1.0.3
 	hybrid-array@0.4.13
-	hyper-rustls@0.24.2
+	hyper-named-pipe@0.1.1
 	hyper-rustls@0.27.9
 	hyper-timeout@0.5.2
 	hyper-util@0.1.20
-	hyper@0.14.32
-	hyper@1.10.1
+	hyper@1.12.0
+	hyperlocal@0.9.1
 	iana-time-zone-haiku@0.1.2
 	iana-time-zone@0.1.65
 	icu_collections@2.2.0
@@ -235,7 +289,8 @@ CRATES="
 	idna@1.1.0
 	idna_adapter@1.2.2
 	indexmap@1.9.3
-	indexmap@2.14.0
+	indexmap@2.14.2
+	inout@0.1.4
 	ipnet@2.12.0
 	iter-read@1.1.0
 	itertools@0.13.0
@@ -243,6 +298,8 @@ CRATES="
 	itoa@1.0.18
 	jiff-core@0.1.1
 	jiff-static@0.2.37
+	jiff-tzdb-platform@0.1.3
+	jiff-tzdb@0.1.9
 	jiff@0.2.37
 	jni-macros@0.22.4
 	jni-sys-macros@0.4.1
@@ -253,9 +310,13 @@ CRATES="
 	jsonschema-regex@0.55.1
 	jsonschema-value@0.55.1
 	jsonschema@0.55.1
+	jsonwebtoken@11.1.0
 	lazy_static@1.5.0
 	libc@0.2.186
-	libsqlite3-sys@0.38.2
+	libloading@0.8.9
+	libm@0.2.16
+	libredox@0.1.25
+	libsqlite3-sys@0.37.0
 	linux-raw-sys@0.12.1
 	litemap@0.8.2
 	lock_api@0.4.14
@@ -267,6 +328,7 @@ CRATES="
 	matchit@0.8.4
 	md-5@0.11.0
 	memchr@2.8.3
+	memmap2@0.9.12
 	micromap@0.3.0
 	mime@0.3.17
 	mime_guess@2.0.5
@@ -276,7 +338,10 @@ CRATES="
 	moka@0.12.16
 	monostate-impl@0.1.18
 	monostate@0.1.18
+	multer@3.1.0
+	nix@0.32.0
 	nom@7.1.3
+	num-bigint-dig@0.8.6
 	num-bigint@0.4.8
 	num-bigint@0.5.1
 	num-cmp@0.1.0
@@ -288,22 +353,32 @@ CRATES="
 	num-traits@0.2.19
 	num@0.4.3
 	num_cpus@1.17.0
+	objc2-core-foundation@0.3.2
+	objc2-system-configuration@0.3.2
 	oid-registry@0.8.1
 	once_cell@1.21.4
 	onig@6.5.3
 	onig_sys@69.9.3
 	oorandom@11.1.5
+	opaque-debug@0.3.1
 	openssl-probe@0.2.1
 	opentelemetry-semantic-conventions@0.32.1
 	opentelemetry@0.32.0
 	opentelemetry_sdk@0.32.1
 	outref@0.5.2
+	p256@0.13.2
+	p384@0.13.1
 	page_size@0.6.0
 	parking@2.2.1
 	parking_lot@0.12.5
 	parking_lot_core@0.9.12
+	parse-display-derive@0.9.1
+	parse-display@0.9.1
 	paste@1.0.15
 	pastey@0.2.3
+	pbkdf2@0.12.2
+	pem-rfc7468@0.7.0
+	pem@3.0.6
 	pem@4.0.0
 	percent-encoding@2.3.2
 	pest@2.9.1
@@ -314,15 +389,22 @@ CRATES="
 	pin-project-lite@0.2.17
 	pin-project@1.1.13
 	pin-utils@0.1.0
+	pkcs1@0.7.5
+	pkcs5@0.7.1
+	pkcs8@0.10.2
 	pkg-config@0.3.33
 	plotters-backend@0.3.7
 	plotters-svg@0.3.7
 	plotters@0.3.7
+	poly1305@0.8.0
+	polyval@0.6.2
 	portable-atomic-util@0.2.8
 	portable-atomic@1.14.0
 	potential_utf@0.1.5
 	powerfmt@0.2.0
 	ppv-lite86@0.2.21
+	prettyplease@0.3.0
+	primeorder@0.13.6
 	proc-macro-crate@3.5.0
 	proc-macro2@1.0.107
 	proptest@1.11.0
@@ -346,7 +428,6 @@ CRATES="
 	quote@1.0.47
 	r-efi@5.3.0
 	r-efi@6.0.0
-	r2d2@0.8.10
 	rand@0.10.2
 	rand@0.8.7
 	rand@0.9.5
@@ -361,8 +442,7 @@ CRATES="
 	rayon-core@1.13.0
 	rayon@1.12.0
 	rcgen@0.14.10
-	redis-test@1.0.4
-	redis@1.7.0
+	redis@1.8.0
 	redox_syscall@0.5.18
 	ref-cast-impl@1.0.27
 	ref-cast@1.0.27
@@ -372,14 +452,14 @@ CRATES="
 	regex-syntax@0.8.11
 	regex@1.13.1
 	relative-path@1.9.3
-	reqwest@0.12.28
 	reqwest@0.13.5
+	rfc6979@0.4.0
 	ring@0.17.14
+	rsa@0.9.10
 	rsqlite-vfs@0.1.1
 	rstest@0.26.1
 	rstest_macros@0.26.1
-	rstest_reuse@0.7.0
-	rusqlite@0.40.2
+	rusqlite@0.39.0
 	rustc-hash@2.1.3
 	rustc_version@0.4.1
 	rusticata-macros@4.1.0
@@ -390,21 +470,21 @@ CRATES="
 	rustls-pki-types@1.15.0
 	rustls-platform-verifier-android@0.1.1
 	rustls-platform-verifier@0.7.0
-	rustls-webpki@0.101.7
 	rustls-webpki@0.103.13
-	rustls@0.21.12
 	rustls@0.23.42
 	rustversion@1.0.23
 	rusty-fork@0.3.1
 	ryu@1.0.23
+	salsa20@0.10.2
 	same-file@1.0.6
+	saphyr-parser@0.3.3
 	schannel@0.1.29
-	scheduled-thread-pool@0.2.7
 	schemars@0.9.0
 	schemars@1.2.2
 	schemars_derive@1.2.2
 	scopeguard@1.2.0
-	sct@0.7.1
+	scrypt@0.11.0
+	sec1@0.7.3
 	security-framework-sys@2.17.0
 	security-framework@3.7.0
 	semver@1.0.28
@@ -415,10 +495,12 @@ CRATES="
 	serde_derive_internals@0.30.0
 	serde_json@1.0.150
 	serde_path_to_error@0.1.20
+	serde_repr@0.1.21
 	serde_spanned@1.1.1
 	serde_urlencoded@0.7.1
-	serde_with@3.16.1
-	serde_with_macros@3.16.1
+	serde_with@3.21.0
+	serde_with_macros@3.21.0
+	serde_yaml_ng@0.10.0
 	sha1@0.10.7
 	sha1@0.11.0
 	sha1_smol@1.0.1
@@ -427,19 +509,34 @@ CRATES="
 	sharded-slab@0.1.7
 	shlex@2.0.1
 	signal-hook-registry@1.4.8
+	signature@2.2.0
 	simd-adler32@0.3.10
 	simd_cesu8@1.2.0
 	simdutf8@0.1.5
+	simple_asn1@0.6.4
 	slab@0.4.12
 	smallvec@1.15.2
-	socket2@0.5.10
 	socket2@0.6.5
 	spin@0.10.1
+	spin@0.9.9
+	spki@0.7.3
 	spm_precompiled@0.1.4
 	sqlite-wasm-rs@0.5.5
+	sqlx-core@0.9.1
+	sqlx-macros-core@0.9.1
+	sqlx-macros@0.9.1
+	sqlx-mysql@0.9.1
+	sqlx-postgres@0.9.1
+	sqlx-sqlite@0.9.1
+	sqlx@0.9.1
 	stable_deref_trait@1.2.1
 	static_assertions@1.1.0
+	stringprep@0.1.5
 	strsim@0.11.1
+	struct-field-names-as-array-derive@0.3.0
+	struct-field-names-as-array@0.3.0
+	structmeta-derive@0.3.0
+	structmeta@0.3.0
 	strum@0.28.0
 	strum_macros@0.28.0
 	subtle@2.6.1
@@ -453,10 +550,12 @@ CRATES="
 	tar@0.4.46
 	target-lexicon@0.13.5
 	tempfile@3.27.0
+	testcontainers-modules@0.15.0
+	testcontainers@0.27.3
 	thiserror-impl@1.0.69
-	thiserror-impl@2.0.19
+	thiserror-impl@2.0.21
 	thiserror@1.0.69
-	thiserror@2.0.19
+	thiserror@2.0.21
 	thread_local@1.1.10
 	tiktoken-rs@0.12.0
 	time-core@0.1.9
@@ -468,7 +567,6 @@ CRATES="
 	tinyvec_macros@0.1.1
 	tokenizers@0.23.2
 	tokio-macros@2.7.1
-	tokio-rustls@0.24.1
 	tokio-rustls@0.26.4
 	tokio-stream@0.1.19
 	tokio-tungstenite@0.24.0
@@ -494,6 +592,7 @@ CRATES="
 	tracing@0.1.44
 	try-lock@0.2.5
 	tungstenite@0.24.0
+	typed-path@0.13.0
 	typenum@1.20.1
 	typespec@1.1.0
 	typespec_client_core@1.1.0
@@ -501,16 +600,25 @@ CRATES="
 	ucd-trie@0.1.7
 	unarray@0.1.4
 	unicase@2.9.0
+	unicode-bidi@0.3.18
 	unicode-general-category@1.1.0
 	unicode-ident@1.0.24
 	unicode-normalization-alignments@0.1.12
+	unicode-normalization@0.1.25
+	unicode-properties@0.1.4
 	unicode-segmentation@1.13.3
 	unicode-xid@0.2.6
 	unicode_categories@0.1.1
+	universal-hash@0.5.1
+	unsafe-libyaml@0.2.11
+	untrusted@0.7.1
 	untrusted@0.9.0
+	ureq-proto@0.6.4
+	ureq@3.4.2
 	url@2.5.8
 	urlencoding@2.1.3
 	utf-8@0.7.6
+	utf8-zero@0.8.1
 	utf8_iter@1.0.4
 	uuid-simd@0.8.0
 	uuid@1.24.0
@@ -523,7 +631,7 @@ CRATES="
 	vsimd@0.8.0
 	wait-timeout@0.2.1
 	walkdir@2.5.0
-	want@0.3.1
+	want@0.3.2
 	wasi@0.11.1+wasi-snapshot-preview1
 	wasip2@1.0.4+wasi-0.2.12
 	wasm-bindgen-futures@0.4.76
@@ -531,12 +639,12 @@ CRATES="
 	wasm-bindgen-macro@0.2.126
 	wasm-bindgen-shared@0.2.126
 	wasm-bindgen@0.2.126
-	wasm-streams@0.4.2
 	wasm-streams@0.5.0
 	web-sys@0.3.103
 	web-time@1.1.0
-	webpki-root-certs@1.0.9
-	webpki-roots@1.0.9
+	webpki-root-certs@1.0.11
+	webpki-roots@1.0.11
+	whoami@2.1.3
 	winapi-i686-pc-windows-gnu@0.4.0
 	winapi-util@0.1.11
 	winapi-x86_64-pc-windows-gnu@0.4.0
@@ -575,13 +683,17 @@ CRATES="
 	zerofrom-derive@0.1.7
 	zerofrom@0.1.8
 	zeroize@1.9.0
+	zeroize_derive@1.5.0
 	zerotrie@0.2.4
 	zerovec-derive@0.11.3
 	zerovec@0.11.6
-	zip@2.4.2
+	zip@9.6.1
 	zlib-rs@0.6.7
 	zmij@1.0.23
 	zopfli@0.8.3
+	zstd-safe@8.3.0
+	zstd-sys@2.1.3+zstd.1.5.7
+	zstd@0.14.4
 "
 
 inherit cargo distutils-r1
@@ -600,22 +712,23 @@ SRC_URI="
 LICENSE="MIT"
 # Dependent crate licenses
 LICENSE+="
-	Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD BSD-2 Boost-1.0 CC0-1.0
-	ISC MIT MPL-2.0 Unicode-3.0 Unlicense ZLIB
+	Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD BSD-2 Boost-1.0
+	CDLA-Permissive-2.0 ISC MIT MIT-0 Unicode-3.0 ZLIB
 "
 SLOT="0"
 KEYWORDS="~amd64"
 IUSE="caching cli mcp"
 
-# The Rust extension (litellm.rust_bridge._native) is built by maturin from
-# the litellm-rust/ cargo workspace; CRATES mirrors its Cargo.lock.
+# The Rust extension (litellm.rust_bridge._rust) is built by maturin from
+# the litellm/rust/ cargo workspace; CRATES mirrors its Cargo.lock.
 
 # httpx[http2] -> h2.
 RDEPEND="
 	$(python_gen_cond_dep '
 		>=dev-python/aiohttp-3.14.2[${PYTHON_USEDEP}]
 		>=dev-python/anyio-4.14.0[${PYTHON_USEDEP}]
-		>=dev-python/boto3-1.43.1[${PYTHON_USEDEP}]
+		>=dev-python/boto3-1.43.117[${PYTHON_USEDEP}]
+		>=dev-python/cachetools-7.1.1[${PYTHON_USEDEP}]
 		>=dev-python/click-8.0.0[${PYTHON_USEDEP}]
 		>=dev-python/fastuuid-0.14.0[${PYTHON_USEDEP}]
 		>=dev-python/filelock-3.16.1[${PYTHON_USEDEP}]
@@ -637,6 +750,7 @@ RDEPEND="
 			>=dev-python/requests-2.32.0[${PYTHON_USEDEP}]
 			>=dev-python/rich-13.9.4[${PYTHON_USEDEP}]
 			>=dev-python/tomlkit-0.13.3[${PYTHON_USEDEP}]
+			>=dev-python/truststore-0.10.4[${PYTHON_USEDEP}]
 		)
 		mcp? (
 			>=dev-python/mcp-2.3.0[${PYTHON_USEDEP}]
@@ -650,7 +764,7 @@ RDEPEND="
 # cloud SDKs and network access; it is not run here.
 RESTRICT="test"
 
-QA_FLAGS_IGNORED="usr/lib.*/py.*/site-packages/litellm/rust_bridge/_native.*\.so"
+QA_FLAGS_IGNORED="usr/lib.*/py.*/site-packages/litellm/rust_bridge/_rust.*\.so"
 
 src_unpack() {
 	cargo_src_unpack
@@ -665,13 +779,13 @@ src_prepare() {
 	# which spends well over an hour in the final crate on a 24-core box.
 	# Thin LTO with the default codegen units keeps the build within minutes.
 	sed -i -e '/^\[profile\.release\]/,/^$/{s/^lto = "fat"/lto = "thin"/;/^codegen-units = 1/d}' \
-		litellm-rust/Cargo.toml || die
+		litellm/rust/Cargo.toml || die
 }
 
 src_configure() {
 	# Generate the offline cargo config from the workspace, then let
 	# distutils-r1 run maturin inside cargo_env.
-	pushd litellm-rust >/dev/null || die
+	pushd litellm/rust >/dev/null || die
 	cargo_src_configure
 	popd >/dev/null || die
 	distutils-r1_src_configure
