@@ -37,6 +37,7 @@ RDEPEND="
 	dev-libs/libaio
 	dev-libs/openssl:=[-bindist(-)]
 	net-libs/rpcsvc-proto
+	net-misc/curl
 	dev-libs/userspace-rcu:=
 	sys-libs/readline:=
 	${PYTHON_DEPS}
