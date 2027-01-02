@@ -24,15 +24,10 @@ RESTRICT="mirror"
 BDEPEND="dev-util/patchelf"
 RDEPEND="
 	>=app-accessibility/at-spi2-core-2.46.0:2
-	app-arch/brotli
-	app-arch/zstd[lz4]
 	dev-libs/nss
-	dev-libs/openssl:0/3
 	dev-libs/wayland
 	media-fonts/dejavu
 	media-libs/alsa-lib
-	media-libs/harfbuzz[cairo,glib,graphite]
-	media-libs/libpng:0=
 	media-libs/mesa
 	net-print/cups
 	virtual/libudev
@@ -46,12 +41,8 @@ RDEPEND="
 	x11-libs/libxkbcommon
 	x11-libs/pango
 	server? (
-		net-dns/avahi
-		sys-libs/libselinux
+		sys-libs/pam
 		sys-process/audit
-		x11-libs/libXfont2
-		x11-libs/libxkbfile
-		x11-libs/libxshmfence
 	)
 "
 
