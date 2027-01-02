@@ -1,0 +1,21 @@
+configure: include the headers that the epoll test needs
+
+GCC 14 made implicit function declarations an error, so the test program no
+longer compiles, configure answers "no" and slapd silently falls back to
+select(), which limits it to FD_SETSIZE (1024) descriptors.
+
+OpenLDAP 2.6 has the same includes in its configure.ac.
+
+--- a/configure.in
++++ b/configure.in
+@@ -968,7 +968,9 @@
+ AC_CHECK_HEADERS( sys/epoll.h )
+ if test "${ac_cv_header_sys_epoll_h}" = yes; then
+ 	AC_MSG_CHECKING(for epoll system call)
+-	AC_RUN_IFELSE([AC_LANG_SOURCE([[int main(int argc, char **argv)
++	AC_RUN_IFELSE([AC_LANG_SOURCE([[#include <stdlib.h>
++#include <sys/epoll.h>
++int main(int argc, char **argv)
+ {
+ 	int epfd = epoll_create(256);
+ 	exit (epfd == -1 ? 1 : 0);

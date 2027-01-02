@@ -179,6 +179,9 @@ PATCHES=(
 	# implicit function defs
 	"${FILESDIR}"/${PN}-2.6.1-cloak.patch
 	"${FILESDIR}"/${PN}-2.4.59-implicit-function.patch
+
+	# without it slapd is built with select() instead of epoll on GCC >= 14
+	"${FILESDIR}"/${PN}-2.4.59-configure-epoll.patch
 )
 
 DOCS=( ANNOUNCEMENT CHANGES COPYRIGHT README )
