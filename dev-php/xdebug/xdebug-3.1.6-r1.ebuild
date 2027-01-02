@@ -43,6 +43,9 @@ PHP_EXT_ECONF_ARGS=()
 src_configure() {
 	# Empty-parens prototypes take no arguments in C23, GCC 15's default
 	append-cflags -std=gnu17
+	# For PHP < 7.4 configure uses SED before looking for it, and then
+	# silently drops the include paths of config.m4
+	local -x SED="${BROOT}/bin/sed"
 	php-ext-source-r3_src_configure
 }
 
