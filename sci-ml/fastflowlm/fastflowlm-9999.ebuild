@@ -54,14 +54,17 @@ src_prepare() {
 }
 
 src_configure() {
-	# FLM_VERSION and NPU_VERSION are mandatory preset-only values.
+	# FLM_VERSION and NPU_VERSION are mandatory preset-only values. Each model
+	# declares the lowest X.Y.Z that it needs, and with ${PV} flm rejects all.
+	local versions=( $(sed -nE 's/.*"((FLM|NPU)_VERSION)": "([0-9.]+)".*/-D\1=\3/p' \
+		"${CMAKE_USE_DIR}"/CMakePresets.json) )
+	[[ ${#versions[@]} -eq 2 ]] || die "FLM_VERSION or NPU_VERSION not found"
 	# CMAKE_XCLBIN_PREFIX must match the install path or the runtime searches
 	# beside the executable. FLM_USE_HRX=OFF keeps the XRT backend.
 	local mycmakeargs=(
 		-DCMAKE_INSTALL_PREFIX="/opt/fastflowlm"
 		-DCMAKE_XCLBIN_PREFIX="/opt/fastflowlm/share/flm"
-		-DFLM_VERSION="${PV}"
-		-DNPU_VERSION="32.0.203.304"
+		"${versions[@]}"
 		-DFLM_USE_HRX=OFF
 	)
 	cmake_src_configure
