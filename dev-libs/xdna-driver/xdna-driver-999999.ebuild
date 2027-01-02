@@ -56,6 +56,8 @@ BDEPEND+="
 	compress-zstd? ( app-arch/zstd )
 "
 
+CONFIG_CHECK="DRM_ACCEL"
+
 pkg_setup() {
 	if use compress-xz || use compress-zstd ; then
 		local CONFIG_CHECK
