@@ -24,7 +24,7 @@ RDEPEND="brotli? ( app-arch/brotli:= )
 	lzo? ( dev-libs/lzo:2 )
 	sodium? ( dev-libs/libsodium:= )"
 DEPEND="${RDEPEND}"
-BDEPEND=">=dev-lang/go-1.25.11"
+BDEPEND=">=dev-lang/go-1.27.4"
 
 src_configure() {
 	export GOEXPERIMENT=jsonv2
