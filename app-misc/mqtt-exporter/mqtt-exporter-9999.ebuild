@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DISTUTILS_USE_PEP517=setuptools
+DISTUTILS_USE_PEP517=uv-build
 PYTHON_COMPAT=( python3_{11..14} )
 inherit distutils-r1 systemd
 
@@ -22,7 +22,7 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	acct-user/mosquitto
-	dev-python/paho-mqtt[${PYTHON_USEDEP}]
+	>=dev-python/paho-mqtt-2.1[${PYTHON_USEDEP}]
 	dev-python/prometheus-client[${PYTHON_USEDEP}]
 "
 
@@ -30,18 +30,6 @@ PATCHES=( "${FILESDIR}/${PN}-prometheus-client-021.patch" )
 
 EPYTEST_PLUGINS=( pytest-mock )
 distutils_enable_tests pytest
-
-src_prepare() {
-	# Upstream declares no build backend, which the eclass requires
-	cat >> pyproject.toml <<-EOF || die
-
-		[build-system]
-		requires = ["setuptools"]
-		build-backend = "setuptools.build_meta"
-	EOF
-
-	distutils-r1_src_prepare
-}
 
 python_install_all() {
 	distutils-r1_python_install_all
