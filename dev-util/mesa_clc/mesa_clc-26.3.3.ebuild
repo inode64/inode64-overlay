@@ -5,6 +5,7 @@ EAPI=8
 
 LLVM_COMPAT=( {18..23} )
 PYTHON_COMPAT=( python3_{12..15} )
+MESON_MIN_VER="1.5.0"
 
 inherit llvm-r2 meson python-any-r1
 
@@ -53,7 +54,6 @@ BDEPEND="
 		dev-python/packaging[\${PYTHON_USEDEP}]
 		dev-python/pyyaml[\${PYTHON_USEDEP}]
 	")
-	virtual/pkgconfig
 "
 
 python_check_deps() {
