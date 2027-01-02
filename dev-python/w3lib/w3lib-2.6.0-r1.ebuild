@@ -16,7 +16,9 @@ HOMEPAGE="
 
 LICENSE="BSD"
 SLOT=0
-KEYWORDS="~amd64 ~arm64 ~x86"
+KEYWORDS="~amd64 ~arm64"
+
+RDEPEND=">=dev-python/frostwork-0.2.2[${PYTHON_USEDEP}]"
 
 EPYTEST_PLUGINS=( hypothesis )
 distutils_enable_tests pytest
