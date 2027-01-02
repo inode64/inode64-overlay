@@ -21,6 +21,7 @@ RDEPEND="
 	acct-user/nobody
 	app-admin/apache-tools
 "
+BDEPEND=">=dev-lang/go-1.26.0"
 
 src_prepare() {
 	default
