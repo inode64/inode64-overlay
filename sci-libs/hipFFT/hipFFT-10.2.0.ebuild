@@ -23,6 +23,7 @@ RDEPEND="
 	sci-libs/rocFFT:${SLOT}
 "
 DEPEND="${RDEPEND}"
+BDEPEND="dev-build/rocm-cmake"
 
 src_prepare() {
 	# unused standalone project that downloads gtest; its
