@@ -19,6 +19,7 @@ HOMEPAGE="
 # their lockfiles: livecheck reuses it while the dependencies do not change.
 SRC_URI="
 	https://github.com/stablyai/orca/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
+	https://www.inode64.com/dist/${PN}-1ab5646043f4d0b8-node_modules.tar.xz
 "
 S="${WORKDIR}/orca-${PV}"
 
@@ -153,6 +154,10 @@ src_prepare() {
 		import { ORCAD_NODE_RUNTIME_MARKER_FILENAME as gentooRuntimeMarker }
 			from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 	EOF
+	orca_guard src/main/orcad/launcher.cjs resolveBundledRuntime \
+		"if (readMarker(directory, BUILD.files.runtimeMarker) === 'system') {" \
+		'  return null' \
+		'}'
 	orca_guard src/main/orcad/runtime-launch/orcad-bundled-runtime.ts resolveBundledOrcadRuntime \
 		'const gentooMarker = join(directory, ORCAD_NODE_RUNTIME_MARKER_FILENAME)' \
 		"if (existsSync(gentooMarker) && readFileSync(gentooMarker, 'utf8').trim() === 'system') {" \
@@ -355,6 +360,8 @@ src_install() {
 		# The terminal daemon runs on this Node, bundled upstream.
 		dosym -r /usr/bin/node "${dir}"/resources/node-runtime/bin/node
 		orca_link_ripgrep "${dir}"/resources
+		# Orca checks the template against its checksums before copying it to a host.
+		dostrip -x "${dir}"/resources/orcad-template
 		dosym -r "${dir}"/resources/bin/orca-ide /usr/bin/orca-ide
 
 		# By absolute path: icon themes such as Faenza provide an "orca" icon
@@ -385,6 +392,7 @@ pkg_postinst() {
 	optfeature "the Codex agent" dev-util/codex-bin
 	optfeature "the OpenCode agent" dev-util/opencode-bin
 	if use gui; then
+		optfeature "speech to text on the GPU" media-libs/vulkan-loader
 		optfeature "computer use on X11" \
 			"dev-python/pygobject app-accessibility/at-spi2-core[introspection] x11-misc/xdotool x11-misc/xclip"
 	fi
