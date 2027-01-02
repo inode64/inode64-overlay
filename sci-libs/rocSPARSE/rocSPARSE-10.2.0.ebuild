@@ -56,10 +56,12 @@ RDEPEND="
 	dev-util/roctracer:${SLOT}
 "
 DEPEND="${RDEPEND}"
-BDEPEND="test? (
-	dev-cpp/gtest
-	$(python_gen_any_dep "dev-python/pyyaml[\${PYTHON_USEDEP}]")
-)
+BDEPEND="
+	dev-build/rocm-cmake
+	test? (
+		dev-cpp/gtest
+		$(python_gen_any_dep "dev-python/pyyaml[\${PYTHON_USEDEP}]")
+	)
 "
 
 RESTRICT="!test? ( test )"
