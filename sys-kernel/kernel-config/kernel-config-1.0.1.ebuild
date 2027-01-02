@@ -56,7 +56,8 @@ src_install() {
 	exeinto /usr/share/${PN}/profiles
 	doexe profiles/*.py
 	python_fix_shebang "${ED}/usr/share/${PN}"
-	dosym ../share/${PN}/kernel-config.py /usr/bin/kernel-config
+	# app-admin/eselect already installs /usr/bin/kernel-config
+	dosym ../share/${PN}/kernel-config.py /usr/bin/kernel-config.py
 
 	einstalldocs
 	docompress -x /usr/share/doc/${PF}/examples
