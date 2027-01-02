@@ -168,6 +168,7 @@ freerdp_configure() {
 		-DWITH_SERVER=$(option server)
 		-DWITH_LIBSYSTEMD=$(option systemd)
 		-DWITH_UNICODE_BUILTIN=$(option !icu)
+		-DWITH_URIPARSER=OFF
 		-DWITH_VALGRIND_MEMCHECK=$(option valgrind)
 		-DWITH_X11=$(option X)
 		-DWITH_XINERAMA=$(option xinerama)
