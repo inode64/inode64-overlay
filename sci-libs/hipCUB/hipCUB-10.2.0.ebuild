@@ -38,6 +38,7 @@ DEPEND="
 	${RDEPEND}
 	test? ( dev-cpp/gtest )
 "
+BDEPEND="dev-build/rocm-cmake"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-10.1.0-no-tests-install.patch
