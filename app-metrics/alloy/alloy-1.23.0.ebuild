@@ -35,7 +35,7 @@ RDEPEND="${DEPEND}
 	!app-metrics/alloy-bin
 "
 BDEPEND="
-	>=dev-lang/go-1.27.4
+	>=dev-lang/go-1.27.5
 	>=net-libs/nodejs-24.16
 "
 
