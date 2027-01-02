@@ -28,9 +28,7 @@ KEYWORDS="~amd64"
 DEPEND="app-arch/zstd:="
 RDEPEND="
 	${DEPEND}
-	sys-apps/util-linux
 "
-BDEPEND="virtual/pkgconfig"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-2.13.1-system-paths.patch
