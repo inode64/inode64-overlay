@@ -3,7 +3,7 @@
 
 EAPI=8
 
-RUST_MIN_VER="1.98.0"
+RUST_MIN_VER="1.99.0"
 
 inherit cargo shell-completion wrapper
 
@@ -33,10 +33,11 @@ DEPEND="
 	app-arch/zstd:=
 	dev-db/sqlite:3
 "
-# pnpm is a native binary, but lifecycle scripts and node-gyp run on Node.js.
+# pnpm is a native binary, but lifecycle scripts run on Node.js and the native
+# addons are built with the node-gyp that npm bundles.
 RDEPEND="
 	${DEPEND}
-	net-libs/nodejs
+	net-libs/nodejs[npm]
 "
 BDEPEND="virtual/pkgconfig"
 
@@ -81,8 +82,14 @@ src_compile() {
 }
 
 src_install() {
-	dobin "$(cargo_target_dir)"/pnpm
+	# pnpm looks for dist/node-gyp-bin beside its real path.
+	exeinto /usr/libexec/pnpm
+	doexe "$(cargo_target_dir)"/pnpm
+	dosym -r /usr/libexec/pnpm/pnpm /usr/bin/pnpm
 	dosym pnpm /usr/bin/pn
+	exeinto /usr/libexec/pnpm/dist/node-gyp-bin
+	newexe "${FILESDIR}"/pnpm-node-gyp node-gyp
+
 	# pnpm takes its launch name from /proc/self/exe, so a symlink cannot make
 	# it run `dlx`: like upstream's Unix aliases, these are scripts.
 	make_wrapper pnpx "/usr/bin/pnpm dlx"

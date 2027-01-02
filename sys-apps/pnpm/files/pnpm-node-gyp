@@ -1,0 +1,17 @@
+#!/bin/sh
+# pnpm adds this directory to the PATH of the lifecycle scripts. Upstream ships
+# a copy of node-gyp for it: run the one that npm bundles instead.
+if [ -n "${npm_config_node_gyp}" ]; then
+	exec "${npm_config_node_gyp}" "$@"
+fi
+
+# /usr with the npm in lib64 for ::gentoo, /usr/lib64/node-<major> with the npm
+# in lib for a slotted nodejs.
+prefix=$(node -p 'path.resolve(process.execPath, "../..")') || exit
+for libdir in lib lib64; do
+	node_gyp=${prefix}/${libdir}/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+	[ -f "${node_gyp}" ] && exec node "${node_gyp}" "$@"
+done
+
+echo "node-gyp: not found in the npm of ${prefix}" >&2
+exit 127
