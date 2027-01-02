@@ -13,7 +13,7 @@ S="${WORKDIR}/${PN}"
 LICENSE="GPL-3"
 KEYWORDS="~amd64 ~arm64"
 
-RDEPEND=">=dev-lang/php-7.4:*[ctype,filter,gd,iconv,mysqli,pcntl,pdo,posix,session,zip,zlib]
+RDEPEND=">=dev-lang/php-8.1:*[ctype,filter,gd,iconv,mysqli,pcntl,pdo,posix,session,zip,zlib]
 	virtual/httpd-php"
 
 pkg_setup() {
