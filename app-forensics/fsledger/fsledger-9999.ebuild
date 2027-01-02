@@ -29,7 +29,6 @@ RESTRICT="!test? ( test )"
 RDEPEND="dev-vcs/git"
 BDEPEND="
 	>=dev-lang/go-1.27.5
-	test? ( dev-vcs/git )
 "
 
 DOCS=( CHANGELOG.md README.md README.es.md SECURITY.md )
