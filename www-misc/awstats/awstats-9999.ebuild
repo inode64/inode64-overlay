@@ -20,6 +20,8 @@ SLOT="0"
 IUSE="geoip2 ipv6"
 
 RDEPEND="
+	dev-perl/JSON-XS
+	dev-perl/Try-Tiny
 	dev-perl/URI
 	virtual/perl-Time-Local
 	geoip2? (
@@ -33,7 +35,10 @@ RDEPEND="
 HTML_DOCS="docs/"
 DOCS="README.md"
 
-PATCHES=( "${FILESDIR}/${PN}-8.0-CVE-2025-63261.patch" )
+PATCHES=(
+	"${FILESDIR}/${PN}-8.0-CVE-2025-63261.patch"
+	"${FILESDIR}/${PN}-8.0-logresolvemerge-date-in-user-agent.patch"
+)
 
 src_prepare() {
 	default

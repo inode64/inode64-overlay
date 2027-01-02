@@ -1,0 +1,20 @@
+logresolvemerge: look for the [DD/Month/YYYY:HH:MM:SS] date first
+
+The YYYY-MM-DD HH:MM:SS pattern is not anchored, so a User-Agent such as
+"Gecko/4851-07-19 05:48:20.650925" was taken as the date of the record. The
+rest of that log was then written after all the others, and awstats.pl drops
+records that come out of order.
+
+--- a/tools/logresolvemerge.pl
++++ b/tools/logresolvemerge.pl
+@@ -601,8 +601,8 @@
+ 			#    or 9999.999
+  			#    or Month DD HH:MM:SS
+ 			my $year=0; my $month=0; my $day=0; my $hour=0; my $minute=0; my $second=0;
+-			if ($_ =~ /(\d\d\d\d)-(\d\d)-(\d\d)\s(\d\d):(\d\d):(\d\d)/) { $year=$1; $month=$2; $day=$3; $hour=$4; $minute=$5; $second=$6; }
+-			elsif ($_ =~ /\[(\d?\d)[\/:\s](\w+)[\/:\s](\d\d\d\d)[\/:\s](\d\d)[\/:\s](\d\d)[\/:\s](\d\d) /) { $year=$3; $month=$2; $day=$1; $hour=$4; $minute=$5; $second=$6; }
++			if ($_ =~ /\[(\d?\d)[\/:\s](\w+)[\/:\s](\d\d\d\d)[\/:\s](\d\d)[\/:\s](\d\d)[\/:\s](\d\d) /) { $year=$3; $month=$2; $day=$1; $hour=$4; $minute=$5; $second=$6; }
++			elsif ($_ =~ /(\d\d\d\d)-(\d\d)-(\d\d)\s(\d\d):(\d\d):(\d\d)/) { $year=$1; $month=$2; $day=$3; $hour=$4; $minute=$5; $second=$6; }
+ 			elsif ($_ =~ /\w+ (\w+) {1,2}(\d?\d) (\d\d)[\/:\s](\d\d)[\/:\s](\d\d) (\d\d\d\d)/) { $year=$6; $month=$1; $day=$2; $hour=$3; $minute=$4; $second=$5; }
+ 			elsif ($_ =~ /^(\d\d\d\d+\.\d\d\d) /)
+ 			{
