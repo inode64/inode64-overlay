@@ -25,6 +25,7 @@ RDEPEND="
 	dev-util/hip:${SLOT}
 "
 DEPEND="${RDEPEND}"
+BDEPEND="dev-build/rocm-cmake"
 
 src_prepare() {
 	# standalone project to test an installed hipRAND (tests are not built); its
